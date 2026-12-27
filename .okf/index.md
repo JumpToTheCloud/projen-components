@@ -4,3 +4,7 @@
 ## Installed
 
 No bundles are installed yet: run "okfpm add <registry>/<repository>:<version>".
+
+## Written in this project
+
+* [Knowledge](../packages/vitest/knowledge/index.md) - OKF knowledge written in packages/vitest/knowledge/. (packages/vitest/knowledge/)
