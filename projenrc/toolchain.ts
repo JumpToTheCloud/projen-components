@@ -1,7 +1,5 @@
-import { javascript } from 'projen';
-
 /**
- * Toolchain and formatting settings shared by the root and every package of the repository.
+ * Toolchain versions shared by the root and every package of the repository.
  */
 export class Toolchain {
   /**
@@ -33,18 +31,4 @@ export class Toolchain {
    * Range of constructs the packages are written against, a peer dependency of every package.
    */
   public static readonly CONSTRUCTS_RANGE = '^10.5.0';
-
-  /**
-   * Prettier options shared by every project.
-   */
-  public static get prettierOptions(): javascript.PrettierOptions {
-    return {
-      settings: {
-        trailingComma: javascript.TrailingComma.ES5,
-        singleQuote: true,
-        bracketSpacing: true,
-        semi: true,
-      },
-    };
-  }
 }

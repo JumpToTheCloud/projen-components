@@ -64,7 +64,6 @@ export class ComponentsMonorepo extends typescript.TypeScriptProject {
       release: false,
       jest: false,
       prettier: true,
-      prettierOptions: Toolchain.prettierOptions,
       devDeps: [`constructs@${Toolchain.CONSTRUCTS_RANGE}`],
       pnpmOptions: {
         workspaceYamlOptions: {
