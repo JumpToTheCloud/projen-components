@@ -13,7 +13,7 @@
 
 [![build](https://github.com/JumpToTheCloud/projen-components/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/JumpToTheCloud/projen-components/actions/workflows/build.yml)
 
-[projen](https://projen.io) components that release npm packages from GitHub Actions. `UnifiedRelease` releases every package of a monorepo with one shared version, and `NpmShrinkwrap` locks the directories served from git on the version a release published. Every publishing step can be run again after a failure.
+[projen](https://projen.io) components that release npm packages from GitHub Actions. `UnifiedRelease` releases every package of a monorepo with one shared version, `IndependentRelease` releases each package with its own version, and `NpmShrinkwrap` locks the directories served from git on the version a release published. Every publishing step can be run again after a failure.
 
 ## Installation
 
@@ -99,6 +99,61 @@ A pre-release, such as `1.0.0-rc.0`, goes to the npm dist-tag `next`, so `npm in
 | `addFollowUpJob(id, job)` | Adds a job that runs only once a release was published |
 | `tagExpression` | Expression of the new tag for the steps of a follow-up job, `UnifiedRelease.TAG_EXPRESSION` |
 
+## IndependentRelease
+
+`IndependentRelease` releases every package of a workspace with its own version, tag and changelog, computed only from the commits that touch the directory of the package. The tags are `<directory>@v<version>`, such as `core@v1.2.0`:
+
+```ts
+import { IndependentRelease } from '@jttc/projen-release';
+
+const release = new IndependentRelease(root, {
+  credentials: GithubCredentials.fromApp(),
+  pnpmVersion: '11.9.0',
+});
+release.addPackage(core, { majorVersion: 1 });
+release.addPackage(docs, { majorVersion: 1, prerelease: 'rc' });
+```
+
+The component holds what every package shares; each package joins it with `addPackage(pkg, options)` and its own versioning, so `core` above is stable while `docs` is a release candidate.
+
+`.github/workflows/release.yml` runs one job, started by hand, with a `dry_run` input. The job:
+
+1. Bumps every package from its own tags; a package with no `feat` or `fix` commit since its last tag keeps its released version.
+2. Builds the workspace when at least one package has a tag that does not exist yet.
+3. For each such package, in dependency order, publishes it with provenance and runs its post-publish tasks.
+4. Restores the committed versions, commits only what the post-publish tasks wrote, and pushes the commit and every new tag atomically.
+5. Creates one GitHub release per package with its changelog; a pre-release becomes a GitHub pre-release and goes to the npm dist-tag `next`.
+
+Versions are never committed: every package reads its version from its latest tag, so a package that is not released still gives its dependents its released version when `workspace:^` is replaced on publication.
+
+`addPackage` and `forPackage(pkg)` return the `PackageRelease` of a package, which implements `IReleaseLifecycle` for that package alone: its post-publish tasks run only when it is published, and its follow-up jobs read its tag.
+
+```ts
+new NpmShrinkwrap(root, {
+  release: release.forPackage(core),
+  directories: ['plugins/example'],
+  taskName: 'release:core:shrinkwrap',
+});
+```
+
+| Option | Default | What it sets |
+|---|---|---|
+| `credentials` | required | Credentials that push the commit and tags and create the GitHub releases |
+| `pnpmVersion` | required | pnpm version of the workflow |
+| `nodeVersion` | `"22"` | Node.js version of the workflow |
+| `branch` | `"main"` | Branch the release commit is pushed to |
+| `npmTokenSecret` | trusted publishing | Repository secret with an npm token, for the first publication before npm trusts the workflow |
+
+The options of `addPackage` version one package:
+
+| Option | Default | What it sets |
+|---|---|---|
+| `releasableTypes` | `["feat", "fix"]` | Conventional Commits types that release the package |
+| `majorVersion` | any | The only major version released of the package |
+| `prerelease` | stable | Pre-release identifier of the package, such as `rc` |
+
+`PackageOrder` gives the dependency order and refuses packages that depend on each other.
+
 ## NpmShrinkwrap
 
 A directory that users install from git instead of npm, such as a Claude Code plugin or a GitHub Action, often pins a package that the same release publishes. `NpmShrinkwrap` writes the `npm-shrinkwrap.json` of every such directory once npm serves the new version, as a post-publish task, so the release commit carries the lock of the version it published:
@@ -117,7 +172,7 @@ It locks with `npm install --package-lock-only`, because npm 12 removed `npm shr
 
 | Option | Default | What it sets |
 |---|---|---|
-| `release` | required | The release, any `IReleaseLifecycle`, after whose publication the directories are locked |
+| `release` | required | The release, any `IReleaseLifecycle` such as a `UnifiedRelease` or a `PackageRelease`, after whose publication the directories are locked |
 | `directories` | `[]` | Directories to lock, relative to the project, each with a `package.json` |
 | `taskName` | `"release:shrinkwrap"` | Name of the task that locks every directory |
 

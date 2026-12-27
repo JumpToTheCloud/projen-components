@@ -1,7 +1,13 @@
 # Log
 
+## 2026-12-28
+
+* **Update**: [IndependentRelease](reference/independent-release.md) now takes the versioning of each package in `addPackage`, so one package can be stable while another is a release candidate.
+
 ## 2026-12-27
 
+* **Creation**: created [IndependentRelease](reference/independent-release.md), the reference of the IndependentRelease component.
+* **Update**: [IReleaseLifecycle](reference/release-lifecycle.md) is also implemented by the release of one package.
 * **Creation**: created [IReleaseLifecycle](reference/release-lifecycle.md), the reference of the extension points of a release.
 * **Creation**: created [NpmShrinkwrap](reference/npm-shrinkwrap.md), the reference of the NpmShrinkwrap component.
 * **Update**: [UnifiedRelease](reference/unified-release.md) runs post-publish tasks and implements IReleaseLifecycle.

@@ -1,7 +1,7 @@
 ---
 okf_version: "0.3"
 title: "@jttc/projen-release knowledge"
-description: "How to release npm packages from GitHub Actions with the projen components of @jttc/projen-release."
+description: "How to release npm packages from GitHub Actions, with one shared version or one version per package, with the projen components of @jttc/projen-release."
 license: "Apache-2.0"
 x-okfpm-repository: "ghcr.io/jumptothecloud/projen-release-knowledge"
 ---
