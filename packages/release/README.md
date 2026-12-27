@@ -13,7 +13,7 @@
 
 [![build](https://github.com/JumpToTheCloud/projen-components/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/JumpToTheCloud/projen-components/actions/workflows/build.yml)
 
-[projen](https://projen.io) components that release npm packages from GitHub Actions. `UnifiedRelease` releases every package of a monorepo with one shared version; every publishing step can be run again after a failure.
+[projen](https://projen.io) components that release npm packages from GitHub Actions. `UnifiedRelease` releases every package of a monorepo with one shared version, and `NpmShrinkwrap` locks the directories served from git on the version a release published. Every publishing step can be run again after a failure.
 
 ## Installation
 
@@ -69,8 +69,9 @@ root.synth();
 1. Bumps the version from the Conventional Commits since the last tag and stops when nothing is releasable or the tag exists.
 2. Writes the version to `version.json`, synthesizes and builds the workspace.
 3. Publishes every package that npm does not have yet, with provenance and public access.
-4. Commits, tags and pushes the commit and the tag atomically to the release branch.
-5. Creates the GitHub release with the changelog.
+4. Runs the post-publish tasks, so the files they write are part of the release commit.
+5. Commits, tags and pushes the commit and the tag atomically to the release branch.
+6. Creates the GitHub release with the changelog.
 
 A pre-release, such as `1.0.0-rc.0`, goes to the npm dist-tag `next`, so `npm install` keeps installing the latest stable version, and becomes a GitHub pre-release. A stable version goes to `latest`.
 
@@ -88,9 +89,37 @@ A pre-release, such as `1.0.0-rc.0`, goes to the npm dist-tag `next`, so `npm in
 | `majorVersion` | any | The only major version released: the first release is `<major>.0.0` |
 | `prerelease` | stable | Pre-release identifier, such as `rc`: the first release is `<major>.0.0-rc.0` |
 
-### Follow-up jobs
+### Extension points
 
-`addFollowUpJob(id, job)` adds a job that runs only once a release was published, never on a dry run or when nothing was released. Its steps read the new tag from `UnifiedRelease.TAG_EXPRESSION`.
+`UnifiedRelease` implements `IReleaseLifecycle`, the interface other components use to hook into a release without depending on how it is made:
+
+| Member | What it does |
+|---|---|
+| `addPostPublishTask(task)` | Runs a task after the packages are published and before the release commit, never on a dry run or when nothing was released |
+| `addFollowUpJob(id, job)` | Adds a job that runs only once a release was published |
+| `tagExpression` | Expression of the new tag for the steps of a follow-up job, `UnifiedRelease.TAG_EXPRESSION` |
+
+## NpmShrinkwrap
+
+A directory that users install from git instead of npm, such as a Claude Code plugin or a GitHub Action, often pins a package that the same release publishes. `NpmShrinkwrap` writes the `npm-shrinkwrap.json` of every such directory once npm serves the new version, as a post-publish task, so the release commit carries the lock of the version it published:
+
+```ts
+import { NpmShrinkwrap } from '@jttc/projen-release';
+
+const shrinkwrap = new NpmShrinkwrap(root, {
+  release,
+  directories: ['plugins/example'],
+});
+shrinkwrap.addDirectory('actions/example');
+```
+
+It locks with `npm install --package-lock-only`, because npm 12 removed `npm shrinkwrap`, and retries for about ten minutes while npm has not served the new version yet.
+
+| Option | Default | What it sets |
+|---|---|---|
+| `release` | required | The release, any `IReleaseLifecycle`, after whose publication the directories are locked |
+| `directories` | `[]` | Directories to lock, relative to the project, each with a `package.json` |
+| `taskName` | `"release:shrinkwrap"` | Name of the task that locks every directory |
 
 ## ReleaseVersion
 
@@ -99,6 +128,10 @@ A pre-release, such as `1.0.0-rc.0`, goes to the npm dist-tag `next`, so `npm in
 ## NpmPublishCommand
 
 `NpmPublishCommand` renders the bash command that publishes one tarball and can be run again: it skips a version npm already has and picks the dist-tag from the version. `NpmPublishCommand.tarballName(name, version)` gives the file name `pnpm pack` writes, such as `example-library-1.0.0.tgz`.
+
+## NpmAvailabilityWait
+
+`NpmAvailabilityWait` retries a bash command until npm serves a version it has just published: up to 40 attempts, 15 seconds apart, about ten minutes in all, and fails when the command never succeeds.
 
 ## Knowledge for agents
 
