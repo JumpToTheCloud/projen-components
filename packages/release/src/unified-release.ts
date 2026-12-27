@@ -8,6 +8,7 @@ import {
 import { Job, JobPermission, JobStep } from 'projen/lib/github/workflows-model';
 import { NodeProject } from 'projen/lib/javascript';
 import { NpmPublishCommand } from './npm-publish-command';
+import { IReleaseLifecycle } from './release-lifecycle';
 import { ReleaseVersion } from './release-version';
 
 /**
@@ -81,10 +82,10 @@ export interface UnifiedReleaseOptions {
  *
  * One manually triggered job bumps the version, writes it to the committed version file,
  * synthesizes and builds the whole workspace, publishes the npm packages with trusted publishing
- * and provenance, commits the result to the release branch, tags it and creates the GitHub release. Every publishing step is idempotent, so a failed
+ * and provenance, runs the post-publish tasks, commits the result to the release branch, tags it and creates the GitHub release. Every publishing step is idempotent, so a failed
  * run can be run again.
  */
-export class UnifiedRelease extends Component {
+export class UnifiedRelease extends Component implements IReleaseLifecycle {
   /**
    * Name of the generated workflow.
    */
@@ -121,6 +122,11 @@ export class UnifiedRelease extends Component {
   public readonly publishTask: Task;
 
   /**
+   * Task that runs every post-publish task, after publishing and before committing.
+   */
+  public readonly postPublishTask: Task;
+
+  /**
    * The generated release workflow.
    */
   public readonly workflow?: GithubWorkflow;
@@ -155,6 +161,10 @@ export class UnifiedRelease extends Component {
 
     this.syncVersionTask = this.addSyncVersionTask();
     this.publishTask = this.addPublishTask(options.packages);
+    this.postPublishTask = root.addTask('release:post-publish', {
+      description:
+        'Run every task that needs the published packages, before the release commit',
+    });
 
     if (root.github) {
       this.workflow = this.addWorkflow(
@@ -164,6 +174,22 @@ export class UnifiedRelease extends Component {
         options.pnpmVersion
       );
     }
+  }
+
+  /**
+   * Expression of the tag the release created, {@link UnifiedRelease.TAG_EXPRESSION}.
+   */
+  public get tagExpression(): string {
+    return UnifiedRelease.TAG_EXPRESSION;
+  }
+
+  /**
+   * Runs a task after the npm packages are published and before the release commit.
+   *
+   * @param task the task to run
+   */
+  public addPostPublishTask(task: Task): void {
+    this.postPublishTask.spawn(task);
   }
 
   /**
@@ -314,6 +340,11 @@ export class UnifiedRelease extends Component {
         name: 'Publish npm packages',
         if: publishing,
         run: `pnpm exec projen ${this.publishTask.name}`,
+      },
+      {
+        name: 'Run post-publish tasks',
+        if: publishing,
+        run: `pnpm exec projen ${this.postPublishTask.name}`,
       },
       {
         name: 'Commit, tag and push',
