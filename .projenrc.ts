@@ -1,3 +1,4 @@
+import { CodeStyle } from './packages/code-style/src';
 import { Vitest } from './packages/vitest/src';
 import { ComponentPackage, ComponentsMonorepo } from './projenrc';
 
@@ -6,6 +7,7 @@ const root = new ComponentsMonorepo({
   description:
     'Monorepo of generic projen components, one npm package per component.',
 });
+new CodeStyle(root);
 
 const packages = [
   new ComponentPackage({
@@ -25,6 +27,7 @@ const packages = [
 ];
 for (const component of packages) {
   new Vitest(component);
+  new CodeStyle(component);
 }
 
 root.synth();

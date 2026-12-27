@@ -82,7 +82,6 @@ export class ComponentPackage extends typescript.TypeScriptProject {
       release: false,
       jest: false,
       prettier: true,
-      prettierOptions: Toolchain.prettierOptions,
       npmAccess: javascript.NpmAccess.PUBLIC,
       peerDeps: [
         `projen@${Toolchain.PROJEN_RANGE}`,
