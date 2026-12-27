@@ -88,7 +88,7 @@ This project keeps Open Knowledge Format (OKF) v0.3 bundles, managed with okfpm.
 
 ### Bundles written in this project
 
-`packages/code-style/knowledge/`, `packages/vitest/knowledge/` are OKF bundles written in this project, which are their source of truth: edit them directly. The root `index.md` of each bundle describes its sections and the concept types they use.
+`packages/code-style/knowledge/`, `packages/release/knowledge/`, `packages/vitest/knowledge/` are OKF bundles written in this project, which are their source of truth: edit them directly. The root `index.md` of each bundle describes its sections and the concept types they use.
 
 - Only write what a source supports. Never invent numbers, URLs, owners or policies: when a fact has no source, leave it out or ask the user. Content that is not settled gets `status: draft`.
 - Frontmatter: every concept has a non-empty `type` (reuse the types the bundle already uses), a one-sentence `description` and `tags` as a YAML list. Quote timestamps and values that look like numbers or booleans. Leave `status` out for settled content: absent means stable.

@@ -24,6 +24,14 @@ const packages = [
       'projen component that applies a shared code style: Prettier settings and the ESLint order of class members.',
     keywords: ['prettier', 'eslint', 'code-style'],
   }),
+  new ComponentPackage({
+    parent: root,
+    directory: 'release',
+    description:
+      'projen components that release npm packages from GitHub Actions, with one shared version or one version per package.',
+    keywords: ['release', 'npm', 'github-actions', 'monorepo'],
+    devDeps: ['yaml@^2'],
+  }),
 ];
 for (const component of packages) {
   new Vitest(component);
