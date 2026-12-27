@@ -1,5 +1,6 @@
 bundles: {}
 authored:
+  - packages/code-style/knowledge
   - packages/vitest/knowledge
 agentsFiles:
   - AGENTS.md
