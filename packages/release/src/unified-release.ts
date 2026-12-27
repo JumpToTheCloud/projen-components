@@ -1,13 +1,10 @@
 import { posix } from 'node:path';
 import { Component, ReleasableCommits, Task, TaskShell, Version } from 'projen';
-import {
-  GithubCredentials,
-  GithubWorkflow,
-  WorkflowSteps,
-} from 'projen/lib/github';
+import { GithubCredentials, GithubWorkflow } from 'projen/lib/github';
 import { Job, JobPermission, JobStep } from 'projen/lib/github/workflows-model';
 import { NodeProject } from 'projen/lib/javascript';
 import { NpmPublishCommand } from './npm-publish-command';
+import { ReleaseJobSetup } from './release-job-setup';
 import { IReleaseLifecycle } from './release-lifecycle';
 import { ReleaseVersion } from './release-version';
 
@@ -287,34 +284,7 @@ export class UnifiedRelease extends Component implements IReleaseLifecycle {
     const publishing =
       "${{ steps.check.outputs.skip != 'true' && !inputs.dry_run }}";
     const steps: JobStep[] = [
-      ...credentials.setupSteps,
-      WorkflowSteps.checkout({
-        with: { fetchDepth: 0, token: credentials.tokenRef },
-      }),
-      WorkflowSteps.setupGitIdentity({
-        gitIdentity: {
-          name: 'github-actions[bot]',
-          email: '41898282+github-actions[bot]@users.noreply.github.com',
-        },
-      }),
-      {
-        name: 'Setup pnpm',
-        uses: 'pnpm/action-setup@v6.1.1',
-        with: { version: pnpmVersion },
-      },
-      {
-        name: 'Setup Node.js',
-        uses: 'actions/setup-node@v7.2.0',
-        with: {
-          'node-version': nodeVersion,
-          'registry-url': 'https://registry.npmjs.org',
-        },
-      },
-      {
-        name: 'Update npm for trusted publishing',
-        run: 'npm install --global npm@latest',
-      },
-      { name: 'Install dependencies', run: 'pnpm install --frozen-lockfile' },
+      ...new ReleaseJobSetup(credentials, nodeVersion, pnpmVersion).steps(),
       { name: 'Bump version', run: 'pnpm exec projen bump' },
       {
         id: 'check',

@@ -12,11 +12,11 @@ sources:
     title: "@jttc/projen-release on npm"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-27T23:05:13Z"
+  at: "2026-12-27T23:09:52Z"
 ---
 # IReleaseLifecycle
 
-`IReleaseLifecycle` is the interface other components use to hook into a release without depending on how it is made.[^readme] [UnifiedRelease](unified-release.md) implements it.
+`IReleaseLifecycle` is the interface other components use to hook into a release without depending on how it is made.[^readme] [UnifiedRelease](unified-release.md) implements it for the whole repository, and the `PackageRelease` of an [IndependentRelease](independent-release.md) implements it for one package.[^readme]
 
 | Member | What it does |
 |---|---|
