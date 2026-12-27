@@ -20,6 +20,7 @@ describe('UnifiedRelease', () => {
       'Synchronize version',
       'Build',
       'Publish npm packages',
+      'Run post-publish tasks',
       'Commit, tag and push',
       'Create GitHub release',
     ];
@@ -114,5 +115,22 @@ describe('UnifiedRelease', () => {
     expect([job.needs].flat()).toEqual(['release']);
     expect(job.if).toBe("needs.release.outputs.published == 'true'");
     expect(job.steps[0].run).toBe('echo ${{ needs.release.outputs.tag }}');
+  });
+
+  it('runs the post-publish tasks after publishing and before the release commit', () => {
+    const fixture = ReleaseMonorepoFixture.synth();
+    const task = fixture.root.addTask('lock');
+    fixture.release.addPostPublishTask(task);
+    expect(fixture.tasks['release:post-publish'].steps).toEqual([
+      { spawn: 'lock' },
+    ]);
+    const step = fixture.step('Run post-publish tasks');
+    expect(step.run).toBe('pnpm exec projen release:post-publish');
+    expect(step.if).toContain('!inputs.dry_run');
+  });
+
+  it('exposes the tag of the release to other components', () => {
+    const fixture = ReleaseMonorepoFixture.synth();
+    expect(fixture.release.tagExpression).toBe(UnifiedRelease.TAG_EXPRESSION);
   });
 });
