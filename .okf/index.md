@@ -7,4 +7,5 @@ No bundles are installed yet: run "okfpm add <registry>/<repository>:<version>".
 
 ## Written in this project
 
-* [Knowledge](../packages/vitest/knowledge/index.md) - OKF knowledge written in packages/vitest/knowledge/. (packages/vitest/knowledge/)
+* [Knowledge](../packages/code-style/knowledge/index.md) - OKF knowledge written in packages/code-style/knowledge/. (packages/code-style/knowledge/)
+* [@jttc/projen-vitest knowledge](../packages/vitest/knowledge/index.md) - How to replace Jest with Vitest in a projen Node project with the Vitest component of @jttc/projen-vitest. (packages/vitest/knowledge/)

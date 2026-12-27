@@ -7,13 +7,24 @@ const root = new ComponentsMonorepo({
     'Monorepo of generic projen components, one npm package per component.',
 });
 
-const vitest = new ComponentPackage({
-  parent: root,
-  directory: 'vitest',
-  description:
-    'projen component that replaces Jest with Vitest: unit, integration and end-to-end projects.',
-  keywords: ['vitest', 'testing'],
-});
-new Vitest(vitest);
+const packages = [
+  new ComponentPackage({
+    parent: root,
+    directory: 'vitest',
+    description:
+      'projen component that replaces Jest with Vitest: unit, integration and end-to-end projects.',
+    keywords: ['vitest', 'testing'],
+  }),
+  new ComponentPackage({
+    parent: root,
+    directory: 'code-style',
+    description:
+      'projen component that applies a shared code style: Prettier settings and the ESLint order of class members.',
+    keywords: ['prettier', 'eslint', 'code-style'],
+  }),
+];
+for (const component of packages) {
+  new Vitest(component);
+}
 
 root.synth();
