@@ -32,6 +32,14 @@ const packages = [
     keywords: ['release', 'npm', 'github-actions', 'monorepo'],
     devDeps: ['yaml@^2'],
   }),
+  new ComponentPackage({
+    parent: root,
+    directory: 'starlight',
+    description:
+      'projen components that generate an Astro Starlight documentation site.',
+    keywords: ['starlight', 'astro', 'documentation', 'github-pages'],
+    devDeps: ['yaml@^2'],
+  }),
 ];
 for (const component of packages) {
   new Vitest(component);

@@ -8,5 +8,6 @@ No bundles are installed yet: run "okfpm add <registry>/<repository>:<version>".
 ## Written in this project
 
 * [@jttc/projen-code-style knowledge](../packages/code-style/knowledge/index.md) - How to apply the shared code style, Prettier settings and the ESLint order of class members, to a projen Node project with @jttc/projen-code-style. (packages/code-style/knowledge/)
-* [Knowledge](../packages/release/knowledge/index.md) - OKF knowledge written in packages/release/knowledge/. (packages/release/knowledge/)
+* [@jttc/projen-release knowledge](../packages/release/knowledge/index.md) - How to release npm packages from GitHub Actions, with one shared version or one version per package, with the projen components of @jttc/projen-release. (packages/release/knowledge/)
+* [Knowledge](../packages/starlight/knowledge/index.md) - OKF knowledge written in packages/starlight/knowledge/. (packages/starlight/knowledge/)
 * [@jttc/projen-vitest knowledge](../packages/vitest/knowledge/index.md) - How to replace Jest with Vitest in a projen Node project with the Vitest component of @jttc/projen-vitest. (packages/vitest/knowledge/)
