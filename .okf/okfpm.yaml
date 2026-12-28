@@ -2,6 +2,7 @@ bundles: {}
 authored:
   - packages/code-style/knowledge
   - packages/release/knowledge
+  - packages/starlight/knowledge
   - packages/vitest/knowledge
 agentsFiles:
   - AGENTS.md
