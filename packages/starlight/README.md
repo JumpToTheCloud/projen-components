@@ -13,7 +13,7 @@
 
 [![build](https://github.com/JumpToTheCloud/projen-components/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/JumpToTheCloud/projen-components/actions/workflows/build.yml)
 
-[projen](https://projen.io) components that generate an [Astro Starlight](https://starlight.astro.build) documentation site. `StarlightDocsProject` has the basics of a site and grows with any Starlight plugin.
+[projen](https://projen.io) components that generate an [Astro Starlight](https://starlight.astro.build) documentation site and publish it to GitHub Pages. `StarlightDocsProject` has the basics of a site and grows with any Starlight plugin; `DocsPublishing` deploys the site after every release.
 
 ## Installation
 
@@ -98,6 +98,33 @@ docs.addPlugin(
 ```
 
 A changelog reads the releases with the token of the `GITHUB_TOKEN` environment variable when it is set. `tagPrefix` keeps only the releases whose title starts with it and removes it, for the releases of one package of a monorepo. Only one plugin of a site can extend the schema of its pages.
+
+## DocsPublishing
+
+`DocsPublishing` deploys the site to GitHub Pages after every release, and the `docs` workflow deploys the site of any tag or branch on demand. It takes any release that implements `IReleaseLifecycle` of [`@jttc/projen-release`](https://www.npmjs.com/package/@jttc/projen-release), a release of the whole repository or of one package:
+
+```ts
+import { DocsPublishing } from '@jttc/projen-starlight';
+
+new DocsPublishing(root, {
+  docs,
+  release,
+  pnpmVersion: '11.9.0',
+  nodeVersion: '24',
+  prepareSteps: [{ name: 'Build the CLI', run: 'pnpm exec projen build' }],
+});
+```
+
+The job checks out the tag, installs the workspace, runs `prepareSteps`, builds the site with the `GITHUB_TOKEN` of the job and deploys it with the GitHub Pages actions. GitHub Pages must deploy from GitHub Actions (Settings, Pages, Source).
+
+| Option | Default | What it sets |
+|---|---|---|
+| `docs` | required | The documentation site |
+| `release` | required | The release after which the site of the new tag is deployed |
+| `pnpmVersion` | required | pnpm version of the jobs |
+| `nodeVersion` | required | Node.js version of the jobs, which must satisfy Astro |
+| `prepareSteps` | `[]` | Steps between the installation and the build of the site |
+| `workflowName` | `"docs"` | Name of the on-demand workflow and of the jobs |
 
 ## Knowledge for agents
 

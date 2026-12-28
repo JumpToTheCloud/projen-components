@@ -142,6 +142,10 @@ importers:
         version: 2.9.1
 
   packages/starlight:
+    dependencies:
+      '@jttc/projen-release':
+        specifier: workspace:^
+        version: link:../release
     devDependencies:
       '@types/node':
         specifier: ^22
