@@ -1,6 +1,6 @@
 {
   "name": "@jttc/projen-starlight",
-  "description": "projen components that generate an Astro Starlight documentation site.",
+  "description": "projen components that generate an Astro Starlight documentation site and publish it to GitHub Pages.",
   "repository": {
     "type": "git",
     "url": "https://github.com/JumpToTheCloud/projen-components",
@@ -40,6 +40,9 @@
   "peerDependencies": {
     "constructs": "^10.5.0",
     "projen": "^0.105.40"
+  },
+  "dependencies": {
+    "@jttc/projen-release": "workspace:^"
   },
   "keywords": [
     "astro",

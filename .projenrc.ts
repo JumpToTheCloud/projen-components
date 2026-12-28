@@ -36,8 +36,9 @@ const packages = [
     parent: root,
     directory: 'starlight',
     description:
-      'projen components that generate an Astro Starlight documentation site.',
+      'projen components that generate an Astro Starlight documentation site and publish it to GitHub Pages.',
     keywords: ['starlight', 'astro', 'documentation', 'github-pages'],
+    deps: ['@jttc/projen-release@workspace:^'],
     devDeps: ['yaml@^2'],
   }),
 ];

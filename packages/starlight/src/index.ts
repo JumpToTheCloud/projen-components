@@ -1,5 +1,6 @@
 export * from './astro-config-file';
 export * from './content-config-file';
+export * from './docs-publishing';
 export * from './starlight-blog';
 export * from './starlight-changelogs';
 export * from './starlight-docs-project';
