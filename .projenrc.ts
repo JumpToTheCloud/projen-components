@@ -1,12 +1,12 @@
-import { ComponentPackage, ComponentsMonorepo } from './projenrc';
+import { JttcMonorepo, JttcPackage } from './projenrc';
 
-const root = new ComponentsMonorepo({
+const root = new JttcMonorepo({
   repository: 'https://github.com/JumpToTheCloud/projen-components',
   description:
     'Monorepo of generic projen components, one npm package per component.',
 });
 
-new ComponentPackage({
+new JttcPackage({
   parent: root,
   directory: 'vitest',
   description:
@@ -16,7 +16,7 @@ new ComponentPackage({
   prerelease: 'rc',
 });
 
-new ComponentPackage({
+new JttcPackage({
   parent: root,
   directory: 'code-style',
   description:
@@ -26,7 +26,7 @@ new ComponentPackage({
   prerelease: 'rc',
 });
 
-new ComponentPackage({
+new JttcPackage({
   parent: root,
   directory: 'release',
   description:
@@ -37,7 +37,7 @@ new ComponentPackage({
   prerelease: 'rc',
 });
 
-new ComponentPackage({
+new JttcPackage({
   parent: root,
   directory: 'starlight',
   description:
@@ -49,7 +49,7 @@ new ComponentPackage({
   prerelease: 'rc',
 });
 
-new ComponentPackage({
+new JttcPackage({
   parent: root,
   directory: 'monorepo',
   description:
