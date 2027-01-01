@@ -2,6 +2,7 @@
 
 ## 2027-01-01
 
+* **Update**: [StarlightDocsProject](reference/starlight-docs-project.md) compiles its tools before preparing the content and describes its npm package apart from the site.
 * **Verification**: human:antonio-marquez reviewed and confirmed [StarlightDocsProject](reference/starlight-docs-project.md).
 * **Update**: [StarlightDocsProject](reference/starlight-docs-project.md) is now a TypeScript project, with the tools of the site in `tools/`.
 * **Verification**: human:antonio-marquez reviewed and confirmed [DocsPublishing](reference/docs-publishing.md).

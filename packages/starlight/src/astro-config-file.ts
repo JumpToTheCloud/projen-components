@@ -31,6 +31,11 @@ export interface AstroConfigModel {
  */
 export class AstroConfigFile extends FileBase {
   /**
+   * Path of the file, relative to the project.
+   */
+  public static readonly PATH = 'astro.config.mjs';
+
+  /**
    * @param project the project that owns the file
    * @param model returns what the file holds, called when the project is synthesized
    */
@@ -38,7 +43,7 @@ export class AstroConfigFile extends FileBase {
     project: Project,
     private readonly model: () => AstroConfigModel
   ) {
-    super(project, 'astro.config.mjs', { readonly: true, marker: true });
+    super(project, AstroConfigFile.PATH, { readonly: true, marker: true });
   }
 
   /**

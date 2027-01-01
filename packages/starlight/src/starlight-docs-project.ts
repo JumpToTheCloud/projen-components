@@ -60,6 +60,13 @@ export interface StarlightDocsProjectOptions extends Omit<
   readonly description: string;
 
   /**
+   * The description of the npm package of the site, in its `package.json`.
+   *
+   * @default - the description of the site
+   */
+  readonly packageDescription?: string;
+
+  /**
    * The origin the site is served from, such as `https://example.dev`.
    */
   readonly site: string;
@@ -231,6 +238,7 @@ export class StarlightDocsProject extends typescript.TypeScriptProject {
         },
       },
       ...options,
+      description: options.packageDescription ?? options.description,
       defaultReleaseBranch: options.defaultReleaseBranch ?? 'main',
       devDeps: [
         `astro@${StarlightDocsProject.ASTRO_VERSION}`,
@@ -248,22 +256,25 @@ export class StarlightDocsProject extends typescript.TypeScriptProject {
     this.basePath = this.withoutTrailingSlashes(options.basePath ?? '');
     this.package.addField('private', true);
     this.package.addField('type', 'module');
+    this.prettier?.addIgnorePattern(AstroConfigFile.PATH);
+    this.prettier?.addIgnorePattern(ContentConfigFile.PATH);
 
-    this.prepareTask = this.addTask('site:prepare', {
-      description: 'Prepare the content of the site before it is built',
-    });
-    this.siteBuildTask = this.addTask('site:build', {
-      description: 'Build the documentation site with Astro',
-    });
-    this.siteBuildTask.spawn(this.prepareTask);
-    this.siteBuildTask.exec('astro build');
     this.toolsCompileTask = this.addTask('tools:compile', {
       description: `Compile the TypeScript tools of ${this.srcdir}/, if the site has any`,
       condition: `find ${this.srcdir} -name '*.ts' 2>/dev/null | grep -q .`,
       exec: 'tsc --build',
     });
+    this.prepareTask = this.addTask('site:prepare', {
+      description:
+        'Compile the tools of the site and prepare its content before it is built',
+    });
+    this.prepareTask.spawn(this.toolsCompileTask);
+    this.siteBuildTask = this.addTask('site:build', {
+      description: 'Build the documentation site with Astro',
+    });
+    this.siteBuildTask.spawn(this.prepareTask);
+    this.siteBuildTask.exec('astro build');
     this.compileTask.reset();
-    this.compileTask.spawn(this.toolsCompileTask);
     this.compileTask.spawn(this.siteBuildTask);
     this.devTask = this.addTask('dev', {
       description:
