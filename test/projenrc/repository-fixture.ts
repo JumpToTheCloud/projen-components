@@ -88,7 +88,26 @@ export class RepositoryFixture {
    * The jobs of the synthesized release workflow.
    */
   public get releaseJobs(): Record<string, any> {
+    return parse(this.files['.github/workflows/release.yml']).jobs;
+  }
+
+  /**
+   * The knowledge workflow, or undefined when the repository has no bundle.
+   */
+  public get knowledgeWorkflow(): any {
+    const file = this.files['.github/workflows/knowledge.yml'];
+    return file === undefined ? undefined : parse(file);
+  }
+
+  /**
+   * The tasks of the root.
+   */
+  public get tasks(): Record<string, any> {
+    return this.files['.projen/tasks.json'].tasks;
+  }
+
+  private get files(): Record<string, any> {
     this.snapshot ??= Testing.synth(this.root);
-    return parse(this.snapshot['.github/workflows/release.yml']).jobs;
+    return this.snapshot;
   }
 }
