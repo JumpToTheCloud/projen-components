@@ -1,6 +1,8 @@
 import { javascript, typescript } from 'projen';
 import { ComponentsMonorepo } from './components-monorepo';
 import { Toolchain } from './toolchain';
+import { CodeStyle } from '../packages/code-style/src';
+import { Vitest } from '../packages/vitest/src';
 
 /**
  * Options for a {@link ComponentPackage}.
@@ -47,7 +49,7 @@ export interface ComponentPackageOptions {
  * A package of projen components, published to npm as `@jttc/projen-<directory>`.
  *
  * projen and constructs are peer dependencies, so the components run with the projen of the
- * project that uses them.
+ * project that uses them. Every package is tested with Vitest and follows the shared code style.
  */
 export class ComponentPackage extends typescript.TypeScriptProject {
   /**
@@ -99,5 +101,7 @@ export class ComponentPackage extends typescript.TypeScriptProject {
       },
     });
     this.npmignore?.exclude(`/${ComponentPackage.KNOWLEDGE_DIRECTORY}/`);
+    new Vitest(this);
+    new CodeStyle(this);
   }
 }
