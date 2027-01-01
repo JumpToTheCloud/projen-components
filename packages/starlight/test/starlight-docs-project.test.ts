@@ -72,7 +72,10 @@ describe('StarlightDocsProject', () => {
       { spawn: 'site:prepare' },
       { exec: 'astro dev' },
     ]);
-    expect(fixture.tasks.compile.steps).toEqual([{ spawn: 'site:build' }]);
+    expect(fixture.tasks.compile.steps).toEqual([
+      { spawn: 'tools:compile' },
+      { spawn: 'site:build' },
+    ]);
     expect(fixture.tasks.preview.steps).toEqual([{ exec: 'astro preview' }]);
   });
 
@@ -231,5 +234,35 @@ describe('StarlightDocsProject', () => {
     expect(fixture.astroConfig).toContain(
       'starlightLinksValidator({"exclude":["/api/**"]})'
     );
+  });
+
+  it('compiles the TypeScript tools of the site before the site, only when it has any', () => {
+    const fixture = DocsSiteFixture.synth();
+    expect(fixture.tasks['tools:compile']).toMatchObject({
+      condition: "find tools -name '*.ts' 2>/dev/null | grep -q .",
+      steps: [{ exec: 'tsc --build' }],
+    });
+    const tsconfig = fixture.file('docs/tsconfig.json');
+    expect(tsconfig.include).toEqual(['tools/**/*.ts']);
+    expect(tsconfig.compilerOptions).toMatchObject({
+      rootDir: 'tools',
+      outDir: 'lib',
+      module: 'NodeNext',
+      moduleResolution: 'nodenext',
+    });
+    expect(
+      fixture.file('docs/package.json').devDependencies.typescript
+    ).toBeDefined();
+  });
+
+  it('keeps its tools where it is told, with the options of a TypeScript project', () => {
+    const fixture = DocsSiteFixture.synth({
+      srcdir: 'scripts',
+      prettier: true,
+    });
+    expect(fixture.tasks['tools:compile'].condition).toBe(
+      "find scripts -name '*.ts' 2>/dev/null | grep -q ."
+    );
+    expect(fixture.file('docs/.prettierrc.json')).toBeDefined();
   });
 });
