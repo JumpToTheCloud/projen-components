@@ -20,6 +20,9 @@ sources:
 generated:
   by: "claude-code/claude-opus-5-5"
   at: "2027-01-01T11:59:02Z"
+verified:
+  - by: "human:antonio-marquez"
+    at: "2027-01-01T12:10:42Z"
 ---
 # ComponentsMonorepo
 
