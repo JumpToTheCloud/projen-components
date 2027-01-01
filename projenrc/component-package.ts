@@ -2,6 +2,7 @@ import { javascript, typescript } from 'projen';
 import { ComponentsMonorepo } from './components-monorepo';
 import { Toolchain } from './toolchain';
 import { CodeStyle } from '../packages/code-style/src';
+import { PackageRelease } from '../packages/release/src';
 import { Vitest } from '../packages/vitest/src';
 
 /**
@@ -43,13 +44,35 @@ export interface ComponentPackageOptions {
    * @default []
    */
   readonly devDeps?: string[];
+
+  /**
+   * Whether the package is released on its own, with its own version, tag and changelog.
+   *
+   * @default true
+   */
+  readonly release?: boolean;
+
+  /**
+   * The only major version released of the package.
+   *
+   * @default - any major version, starting at 0.0.0
+   */
+  readonly majorVersion?: number;
+
+  /**
+   * Pre-release identifier of every version of the package, such as `rc`.
+   *
+   * @default - stable releases
+   */
+  readonly prerelease?: string;
 }
 
 /**
  * A package of projen components, published to npm as `@jttc/projen-<directory>`.
  *
  * projen and constructs are peer dependencies, so the components run with the projen of the
- * project that uses them. Every package is tested with Vitest and follows the shared code style.
+ * project that uses them. Every package is tested with Vitest, follows the shared code style and,
+ * unless `release` is false, joins the release of the monorepo with its own versioning.
  */
 export class ComponentPackage extends typescript.TypeScriptProject {
   /**
@@ -61,6 +84,11 @@ export class ComponentPackage extends typescript.TypeScriptProject {
    * Directory of the OKF bundle of every package, kept out of its npm tarball.
    */
   public static readonly KNOWLEDGE_DIRECTORY = 'knowledge';
+
+  /**
+   * The release of the package, unless it is not released.
+   */
+  public readonly packageRelease?: PackageRelease;
 
   /**
    * @param options the package options
@@ -103,5 +131,11 @@ export class ComponentPackage extends typescript.TypeScriptProject {
     this.npmignore?.exclude(`/${ComponentPackage.KNOWLEDGE_DIRECTORY}/`);
     new Vitest(this);
     new CodeStyle(this);
+    if (options.release ?? true) {
+      this.packageRelease = options.parent.independentRelease.addPackage(this, {
+        majorVersion: options.majorVersion,
+        prerelease: options.prerelease,
+      });
+    }
   }
 }

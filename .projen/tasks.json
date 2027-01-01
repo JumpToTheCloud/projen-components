@@ -170,6 +170,142 @@
       "name": "pre-compile",
       "description": "Prepare the project for compilation"
     },
+    "release:bump": {
+      "name": "release:bump",
+      "description": "Bump every package from the commits that touch it",
+      "steps": [
+        {
+          "exec": "npx projen bump",
+          "name": "Bump @jttc/projen-vitest",
+          "cwd": "packages/vitest"
+        },
+        {
+          "exec": "npx projen bump",
+          "name": "Bump @jttc/projen-code-style",
+          "cwd": "packages/code-style"
+        },
+        {
+          "exec": "npx projen bump",
+          "name": "Bump @jttc/projen-release",
+          "cwd": "packages/release"
+        },
+        {
+          "exec": "npx projen bump",
+          "name": "Bump @jttc/projen-starlight",
+          "cwd": "packages/starlight"
+        }
+      ]
+    },
+    "release:code-style:post-publish": {
+      "name": "release:code-style:post-publish",
+      "description": "Run every task that needs @jttc/projen-code-style published, before the release commit"
+    },
+    "release:code-style:publish": {
+      "name": "release:code-style:publish",
+      "description": "Publish @jttc/projen-code-style if npm does not have its version yet",
+      "env": {
+        "VERSION": "$(cat packages/code-style/dist/version.txt)"
+      },
+      "steps": [
+        {
+          "exec": "if npm view \"@jttc/projen-code-style@$VERSION\" version > /dev/null 2>&1; then echo \"@jttc/projen-code-style@$VERSION is already published\"; else case \"$VERSION\" in *-*) DIST_TAG=next ;; *) DIST_TAG=latest ;; esac; npm publish \"packages/code-style/dist/js/jttc-projen-code-style-$VERSION.tgz\" --provenance --access public --tag \"$DIST_TAG\"; fi",
+          "name": "Publish @jttc/projen-code-style"
+        }
+      ],
+      "shell": [
+        "bash",
+        "-c"
+      ]
+    },
+    "release:release:post-publish": {
+      "name": "release:release:post-publish",
+      "description": "Run every task that needs @jttc/projen-release published, before the release commit"
+    },
+    "release:release:publish": {
+      "name": "release:release:publish",
+      "description": "Publish @jttc/projen-release if npm does not have its version yet",
+      "env": {
+        "VERSION": "$(cat packages/release/dist/version.txt)"
+      },
+      "steps": [
+        {
+          "exec": "if npm view \"@jttc/projen-release@$VERSION\" version > /dev/null 2>&1; then echo \"@jttc/projen-release@$VERSION is already published\"; else case \"$VERSION\" in *-*) DIST_TAG=next ;; *) DIST_TAG=latest ;; esac; npm publish \"packages/release/dist/js/jttc-projen-release-$VERSION.tgz\" --provenance --access public --tag \"$DIST_TAG\"; fi",
+          "name": "Publish @jttc/projen-release"
+        }
+      ],
+      "shell": [
+        "bash",
+        "-c"
+      ]
+    },
+    "release:starlight:post-publish": {
+      "name": "release:starlight:post-publish",
+      "description": "Run every task that needs @jttc/projen-starlight published, before the release commit"
+    },
+    "release:starlight:publish": {
+      "name": "release:starlight:publish",
+      "description": "Publish @jttc/projen-starlight if npm does not have its version yet",
+      "env": {
+        "VERSION": "$(cat packages/starlight/dist/version.txt)"
+      },
+      "steps": [
+        {
+          "exec": "if npm view \"@jttc/projen-starlight@$VERSION\" version > /dev/null 2>&1; then echo \"@jttc/projen-starlight@$VERSION is already published\"; else case \"$VERSION\" in *-*) DIST_TAG=next ;; *) DIST_TAG=latest ;; esac; npm publish \"packages/starlight/dist/js/jttc-projen-starlight-$VERSION.tgz\" --provenance --access public --tag \"$DIST_TAG\"; fi",
+          "name": "Publish @jttc/projen-starlight"
+        }
+      ],
+      "shell": [
+        "bash",
+        "-c"
+      ]
+    },
+    "release:unbump": {
+      "name": "release:unbump",
+      "description": "Restore the committed version of every package",
+      "steps": [
+        {
+          "exec": "npx projen unbump",
+          "name": "Unbump @jttc/projen-vitest",
+          "cwd": "packages/vitest"
+        },
+        {
+          "exec": "npx projen unbump",
+          "name": "Unbump @jttc/projen-code-style",
+          "cwd": "packages/code-style"
+        },
+        {
+          "exec": "npx projen unbump",
+          "name": "Unbump @jttc/projen-release",
+          "cwd": "packages/release"
+        },
+        {
+          "exec": "npx projen unbump",
+          "name": "Unbump @jttc/projen-starlight",
+          "cwd": "packages/starlight"
+        }
+      ]
+    },
+    "release:vitest:post-publish": {
+      "name": "release:vitest:post-publish",
+      "description": "Run every task that needs @jttc/projen-vitest published, before the release commit"
+    },
+    "release:vitest:publish": {
+      "name": "release:vitest:publish",
+      "description": "Publish @jttc/projen-vitest if npm does not have its version yet",
+      "env": {
+        "VERSION": "$(cat packages/vitest/dist/version.txt)"
+      },
+      "steps": [
+        {
+          "exec": "if npm view \"@jttc/projen-vitest@$VERSION\" version > /dev/null 2>&1; then echo \"@jttc/projen-vitest@$VERSION is already published\"; else case \"$VERSION\" in *-*) DIST_TAG=next ;; *) DIST_TAG=latest ;; esac; npm publish \"packages/vitest/dist/js/jttc-projen-vitest-$VERSION.tgz\" --provenance --access public --tag \"$DIST_TAG\"; fi",
+          "name": "Publish @jttc/projen-vitest"
+        }
+      ],
+      "shell": [
+        "bash",
+        "-c"
+      ]
+    },
     "test": {
       "name": "test",
       "description": "Run tests",

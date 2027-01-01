@@ -45,4 +45,5 @@ jspm_packages/
 /dist/
 !/.eslintrc.json
 !/projenrc/tsconfig.json
+!/.github/workflows/release.yml
 !/.projenrc.ts

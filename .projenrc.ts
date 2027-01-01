@@ -12,6 +12,8 @@ new ComponentPackage({
   description:
     'projen component that replaces Jest with Vitest: unit, integration and end-to-end projects.',
   keywords: ['vitest', 'testing'],
+  majorVersion: 1,
+  prerelease: 'rc',
 });
 
 new ComponentPackage({
@@ -20,6 +22,8 @@ new ComponentPackage({
   description:
     'projen component that applies a shared code style: Prettier settings and the ESLint order of class members.',
   keywords: ['prettier', 'eslint', 'code-style'],
+  majorVersion: 1,
+  prerelease: 'rc',
 });
 
 new ComponentPackage({
@@ -29,6 +33,8 @@ new ComponentPackage({
     'projen components that release npm packages from GitHub Actions, with one shared version or one version per package.',
   keywords: ['release', 'npm', 'github-actions', 'monorepo'],
   devDeps: ['yaml@^2'],
+  majorVersion: 1,
+  prerelease: 'rc',
 });
 
 new ComponentPackage({
@@ -39,6 +45,8 @@ new ComponentPackage({
   keywords: ['starlight', 'astro', 'documentation', 'github-pages'],
   deps: ['@jttc/projen-release@workspace:^'],
   devDeps: ['yaml@^2'],
+  majorVersion: 1,
+  prerelease: 'rc',
 });
 
 root.synth();
