@@ -29,6 +29,8 @@
     "release:vitest:post-publish": "projen release:vitest:post-publish",
     "release:vitest:publish": "projen release:vitest:publish",
     "test": "projen test",
+    "test:update": "projen test:update",
+    "test:watch": "projen test:watch",
     "upgrade": "projen upgrade",
     "watch": "projen watch",
     "projen": "projen"
@@ -37,6 +39,7 @@
     "@types/node": "^22",
     "@typescript-eslint/eslint-plugin": "^8",
     "@typescript-eslint/parser": "^8",
+    "@vitest/coverage-v8": "^5",
     "constructs": "^10.5.0",
     "eslint": "^9",
     "eslint-config-prettier": "^10.2.0",
@@ -46,7 +49,9 @@
     "prettier": "^3.10.3",
     "projen": "0.105.40",
     "ts-node": "^10.9.2",
-    "typescript": "~5.9.0"
+    "typescript": "~5.9.0",
+    "vitest": "^5",
+    "yaml": "^2"
   },
   "pnpm": {},
   "engines": {

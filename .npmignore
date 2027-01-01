@@ -18,6 +18,9 @@ dist
 tsconfig.tsbuildinfo
 /.eslintrc.json
 /projenrc/tsconfig.json
+/coverage/
+/test-reports/
+/vitest.config.mts
 /.gitattributes
 /.projenrc.ts
 /projenrc

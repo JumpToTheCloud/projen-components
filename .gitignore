@@ -45,5 +45,8 @@ jspm_packages/
 /dist/
 !/.eslintrc.json
 !/projenrc/tsconfig.json
+!/vitest.config.mts
+/coverage/
+/test-reports/
 !/.github/workflows/release.yml
 !/.projenrc.ts

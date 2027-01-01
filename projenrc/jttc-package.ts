@@ -1,4 +1,6 @@
+import { join } from 'node:path';
 import { JttcMonorepo } from './jttc-monorepo';
+import { KnowledgePublishing } from './knowledge-publishing';
 import { CodeStyle } from '../packages/code-style/src';
 import {
   ComponentPackage,
@@ -40,13 +42,20 @@ export interface JttcPackageOptions extends ComponentPackageOptions {
 
 /**
  * A package of this repository: a {@link ComponentPackage} tested with Vitest, with the shared code
- * style and, unless `release` is false, its own place in the release of the repository.
+ * style and, unless `release` is false, its own place in the release of the repository, which also
+ * publishes and signs its OKF bundle when the bundle names its registry repository.
  */
 export class JttcPackage extends ComponentPackage {
   /**
    * The release of the package, unless it is not released.
    */
   public readonly packageRelease?: PackageRelease;
+
+  /**
+   * The publication of the OKF bundle of the package, when it is released and its bundle names its
+   * registry repository.
+   */
+  public readonly knowledgePublishing?: KnowledgePublishing;
 
   /**
    * @param options the package options
@@ -60,6 +69,17 @@ export class JttcPackage extends ComponentPackage {
         majorVersion: options.majorVersion,
         prerelease: options.prerelease,
       });
+      const repository = KnowledgePublishing.repositoryOf(
+        join(this.outdir, ComponentPackage.KNOWLEDGE_DIRECTORY)
+      );
+      if (repository) {
+        this.knowledgePublishing = new KnowledgePublishing(
+          this,
+          this.packageRelease,
+          repository,
+          options.parent.toolchain.workflowNodeVersion
+        );
+      }
     }
   }
 }
