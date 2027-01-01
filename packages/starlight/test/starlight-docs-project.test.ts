@@ -58,24 +58,23 @@ describe('StarlightDocsProject', () => {
     expect(unvalidated.astroConfig).not.toContain('plugins:');
   });
 
-  it('builds the site after the prepare tasks, in the compile task', () => {
+  it('builds the site after the tools and the prepare tasks, in the compile task', () => {
     const fixture = DocsSiteFixture.synth();
     fixture.docs.addPrepareTask(fixture.docs.addTask('generate'));
     expect(fixture.tasks['site:build'].steps).toEqual([
       { spawn: 'site:prepare' },
       { exec: 'astro build' },
+      { spawn: 'site:post-build' },
     ]);
     expect(fixture.tasks['site:prepare'].steps).toEqual([
+      { spawn: 'tools:compile' },
       { spawn: 'generate' },
     ]);
     expect(fixture.tasks.dev.steps).toEqual([
       { spawn: 'site:prepare' },
       { exec: 'astro dev' },
     ]);
-    expect(fixture.tasks.compile.steps).toEqual([
-      { spawn: 'tools:compile' },
-      { spawn: 'site:build' },
-    ]);
+    expect(fixture.tasks.compile.steps).toEqual([{ spawn: 'site:build' }]);
     expect(fixture.tasks.preview.steps).toEqual([{ exec: 'astro preview' }]);
   });
 
@@ -264,5 +263,49 @@ describe('StarlightDocsProject', () => {
       "find scripts -name '*.ts' 2>/dev/null | grep -q ."
     );
     expect(fixture.file('docs/.prettierrc.json')).toBeDefined();
+  });
+
+  it('describes its npm package apart from the site when asked', () => {
+    expect(
+      DocsSiteFixture.synth({ description: 'The site.' }).file(
+        'docs/package.json'
+      ).description
+    ).toBe('The site.');
+    const fixture = DocsSiteFixture.synth({
+      description: 'The site.',
+      packageDescription: 'The package of the site.',
+    });
+    expect(fixture.file('docs/package.json').description).toBe(
+      'The package of the site.'
+    );
+    expect(fixture.astroConfig).toContain('description: "The site."');
+  });
+
+  it('keeps Prettier away from its generated configuration', () => {
+    const ignore: string = DocsSiteFixture.synth({ prettier: true }).file(
+      'docs/.prettierignore'
+    );
+    expect(ignore.split('\n')).toEqual(
+      expect.arrayContaining(['astro.config.mjs', 'src/content.config.ts'])
+    );
+  });
+
+  it('runs the post-build tasks after Astro builds the site', () => {
+    const fixture = DocsSiteFixture.synth();
+    fixture.docs.addPostBuildTask(fixture.docs.addTask('check'));
+    expect(fixture.tasks['site:post-build'].steps).toEqual([
+      { spawn: 'check' },
+    ]);
+  });
+
+  it('types the site apart from its tools, with the types Astro generates', () => {
+    const fixture = DocsSiteFixture.synth();
+    expect(fixture.file('docs/src/tsconfig.json')).toMatchObject({
+      extends: 'astro/tsconfigs/base',
+      include: ['../.astro/types.d.ts', '**/*'],
+    });
+    expect(fixture.file('docs/tsconfig.json').include).toEqual([
+      'tools/**/*.ts',
+    ]);
   });
 });

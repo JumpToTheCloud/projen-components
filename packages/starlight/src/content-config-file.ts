@@ -29,6 +29,11 @@ export interface ContentConfigModel {
  */
 export class ContentConfigFile extends FileBase {
   /**
+   * Path of the file, relative to the project.
+   */
+  public static readonly PATH = 'src/content.config.ts';
+
+  /**
    * @param project the project that owns the file
    * @param model returns what the file holds, called when the project is synthesized
    */
@@ -36,7 +41,7 @@ export class ContentConfigFile extends FileBase {
     project: Project,
     private readonly model: () => ContentConfigModel
   ) {
-    super(project, 'src/content.config.ts', { readonly: true, marker: true });
+    super(project, ContentConfigFile.PATH, { readonly: true, marker: true });
   }
 
   /**

@@ -1,5 +1,5 @@
 import { posix } from 'node:path';
-import { javascript, Task, typescript } from 'projen';
+import { javascript, JsonFile, Task, typescript } from 'projen';
 import { AstroConfigFile } from './astro-config-file';
 import { ContentConfigFile } from './content-config-file';
 import { StarlightLinksValidator } from './starlight-links-validator';
@@ -58,6 +58,13 @@ export interface StarlightDocsProjectOptions extends Omit<
    * The description of the site, used in its metadata.
    */
   readonly description: string;
+
+  /**
+   * The description of the npm package of the site, in its `package.json`.
+   *
+   * @default - the description of the site
+   */
+  readonly packageDescription?: string;
 
   /**
    * The origin the site is served from, such as `https://example.dev`.
@@ -165,6 +172,12 @@ export class StarlightDocsProject extends typescript.TypeScriptProject {
   public static readonly TOOLS_DIRECTORY = 'tools';
 
   /**
+   * TypeScript configuration of the site in `src/`, apart from the one of the tools, so editors
+   * resolve the virtual modules of Astro, such as `astro:content`, from the types Astro generates.
+   */
+  public static readonly SITE_TSCONFIG = 'src/tsconfig.json';
+
+  /**
    * Task that compiles the TypeScript tools of the site, only when it has any.
    */
   public readonly toolsCompileTask: Task;
@@ -173,6 +186,11 @@ export class StarlightDocsProject extends typescript.TypeScriptProject {
    * Task that prepares the content before the site is built.
    */
   public readonly prepareTask: Task;
+
+  /**
+   * Task that checks or completes the site after Astro builds it.
+   */
+  public readonly postBuildTask: Task;
 
   /**
    * Task that builds the site with Astro.
@@ -231,6 +249,7 @@ export class StarlightDocsProject extends typescript.TypeScriptProject {
         },
       },
       ...options,
+      description: options.packageDescription ?? options.description,
       defaultReleaseBranch: options.defaultReleaseBranch ?? 'main',
       devDeps: [
         `astro@${StarlightDocsProject.ASTRO_VERSION}`,
@@ -248,22 +267,37 @@ export class StarlightDocsProject extends typescript.TypeScriptProject {
     this.basePath = this.withoutTrailingSlashes(options.basePath ?? '');
     this.package.addField('private', true);
     this.package.addField('type', 'module');
+    this.prettier?.addIgnorePattern(AstroConfigFile.PATH);
+    this.prettier?.addIgnorePattern(ContentConfigFile.PATH);
+    new JsonFile(this, StarlightDocsProject.SITE_TSCONFIG, {
+      obj: {
+        extends: 'astro/tsconfigs/base',
+        include: ['../.astro/types.d.ts', '**/*'],
+      },
+      allowComments: true,
+      marker: true,
+    });
 
-    this.prepareTask = this.addTask('site:prepare', {
-      description: 'Prepare the content of the site before it is built',
-    });
-    this.siteBuildTask = this.addTask('site:build', {
-      description: 'Build the documentation site with Astro',
-    });
-    this.siteBuildTask.spawn(this.prepareTask);
-    this.siteBuildTask.exec('astro build');
     this.toolsCompileTask = this.addTask('tools:compile', {
       description: `Compile the TypeScript tools of ${this.srcdir}/, if the site has any`,
       condition: `find ${this.srcdir} -name '*.ts' 2>/dev/null | grep -q .`,
       exec: 'tsc --build',
     });
+    this.prepareTask = this.addTask('site:prepare', {
+      description:
+        'Compile the tools of the site and prepare its content before it is built',
+    });
+    this.prepareTask.spawn(this.toolsCompileTask);
+    this.siteBuildTask = this.addTask('site:build', {
+      description: 'Build the documentation site with Astro',
+    });
+    this.postBuildTask = this.addTask('site:post-build', {
+      description: 'Check or complete the site after Astro builds it',
+    });
+    this.siteBuildTask.spawn(this.prepareTask);
+    this.siteBuildTask.exec('astro build');
+    this.siteBuildTask.spawn(this.postBuildTask);
     this.compileTask.reset();
-    this.compileTask.spawn(this.toolsCompileTask);
     this.compileTask.spawn(this.siteBuildTask);
     this.devTask = this.addTask('dev', {
       description:
@@ -323,6 +357,15 @@ export class StarlightDocsProject extends typescript.TypeScriptProject {
    */
   public addPrepareTask(task: Task): void {
     this.prepareTask.spawn(task);
+  }
+
+  /**
+   * Runs a task after Astro builds the site, such as one that checks the built pages.
+   *
+   * @param task the task to run
+   */
+  public addPostBuildTask(task: Task): void {
+    this.postBuildTask.spawn(task);
   }
 
   private addAnalyticsAndMetadata(options: StarlightDocsProjectOptions): void {
