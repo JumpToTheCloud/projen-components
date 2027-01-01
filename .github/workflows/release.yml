@@ -167,7 +167,8 @@ jobs:
           TAG: ${{ steps.check.outputs.vitest-tag }}
           GH_TOKEN: ${{ steps.generate_token.outputs.token }}
         run: |-
-          case "$TAG" in *-*) PRERELEASE=--prerelease ;; *) PRERELEASE= ;; esac
+          VERSION="${TAG#vitest@v}"
+          case "$VERSION" in *-*) PRERELEASE=--prerelease ;; *) PRERELEASE= ;; esac
           gh release create "$TAG" --title "$TAG" --notes-file packages/vitest/dist/changelog.md --verify-tag $PRERELEASE
       - name: Create GitHub release of @jttc/projen-code-style
         id: create_github_release_of_jttc_projen-code-style
@@ -176,7 +177,8 @@ jobs:
           TAG: ${{ steps.check.outputs.code-style-tag }}
           GH_TOKEN: ${{ steps.generate_token.outputs.token }}
         run: |-
-          case "$TAG" in *-*) PRERELEASE=--prerelease ;; *) PRERELEASE= ;; esac
+          VERSION="${TAG#code-style@v}"
+          case "$VERSION" in *-*) PRERELEASE=--prerelease ;; *) PRERELEASE= ;; esac
           gh release create "$TAG" --title "$TAG" --notes-file packages/code-style/dist/changelog.md --verify-tag $PRERELEASE
       - name: Create GitHub release of @jttc/projen-release
         id: create_github_release_of_jttc_projen-release
@@ -185,7 +187,8 @@ jobs:
           TAG: ${{ steps.check.outputs.release-tag }}
           GH_TOKEN: ${{ steps.generate_token.outputs.token }}
         run: |-
-          case "$TAG" in *-*) PRERELEASE=--prerelease ;; *) PRERELEASE= ;; esac
+          VERSION="${TAG#release@v}"
+          case "$VERSION" in *-*) PRERELEASE=--prerelease ;; *) PRERELEASE= ;; esac
           gh release create "$TAG" --title "$TAG" --notes-file packages/release/dist/changelog.md --verify-tag $PRERELEASE
       - name: Create GitHub release of @jttc/projen-starlight
         id: create_github_release_of_jttc_projen-starlight
@@ -194,7 +197,8 @@ jobs:
           TAG: ${{ steps.check.outputs.starlight-tag }}
           GH_TOKEN: ${{ steps.generate_token.outputs.token }}
         run: |-
-          case "$TAG" in *-*) PRERELEASE=--prerelease ;; *) PRERELEASE= ;; esac
+          VERSION="${TAG#starlight@v}"
+          case "$VERSION" in *-*) PRERELEASE=--prerelease ;; *) PRERELEASE= ;; esac
           gh release create "$TAG" --title "$TAG" --notes-file packages/starlight/dist/changelog.md --verify-tag $PRERELEASE
       - name: Create GitHub release of @jttc/projen-monorepo
         id: create_github_release_of_jttc_projen-monorepo
@@ -203,7 +207,8 @@ jobs:
           TAG: ${{ steps.check.outputs.monorepo-tag }}
           GH_TOKEN: ${{ steps.generate_token.outputs.token }}
         run: |-
-          case "$TAG" in *-*) PRERELEASE=--prerelease ;; *) PRERELEASE= ;; esac
+          VERSION="${TAG#monorepo@v}"
+          case "$VERSION" in *-*) PRERELEASE=--prerelease ;; *) PRERELEASE= ;; esac
           gh release create "$TAG" --title "$TAG" --notes-file packages/monorepo/dist/changelog.md --verify-tag $PRERELEASE
   vitest-knowledge:
     name: Publish the knowledge of @jttc/projen-vitest

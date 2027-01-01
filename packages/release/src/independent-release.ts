@@ -325,7 +325,8 @@ export class IndependentRelease extends Component {
           GH_TOKEN: options.credentials.tokenRef,
         },
         run: [
-          'case "$TAG" in *-*) PRERELEASE=--prerelease ;; *) PRERELEASE= ;; esac',
+          `VERSION="\${TAG#${release.tagPrefix}v}"`,
+          'case "$VERSION" in *-*) PRERELEASE=--prerelease ;; *) PRERELEASE= ;; esac',
           `gh release create "$TAG" --title "$TAG" --notes-file ${release.changelogFilePath} --verify-tag $PRERELEASE`,
         ].join('\n'),
       });
