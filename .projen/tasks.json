@@ -158,7 +158,7 @@
       "steps": [
         {
           "exec": "pnpm --recursive --workspace-concurrency=1 run build",
-          "name": "Build every package"
+          "name": "Build every package in dependency order"
         }
       ]
     },

@@ -1,3 +1,2 @@
-export * from './component-package';
-export * from './components-monorepo';
-export * from './toolchain';
+export * from './jttc-monorepo';
+export * from './jttc-package';
