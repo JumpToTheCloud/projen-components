@@ -1,6 +1,8 @@
+import { execFileSync } from 'node:child_process';
 import { Testing, typescript } from 'projen';
 import { GithubCredentials } from 'projen/lib/github';
 import { describe, expect, it } from 'vitest';
+import { parse } from 'yaml';
 import { IndependentRelease } from '../src';
 import { IndependentMonorepoFixture } from './independent-monorepo-fixture';
 
@@ -110,9 +112,50 @@ describe('IndependentRelease', () => {
     expect(step.run).toContain(
       '--notes-file packages/docs/dist/changelog.md --verify-tag $PRERELEASE'
     );
+    expect(step.run).toContain('VERSION="${TAG#docs@v}"');
     expect(step.run).toContain(
-      'case "$TAG" in *-*) PRERELEASE=--prerelease ;; *) PRERELEASE= ;; esac'
+      'case "$VERSION" in *-*) PRERELEASE=--prerelease ;; *) PRERELEASE= ;; esac'
     );
+  });
+
+  it('marks a GitHub release as a pre-release from its version, never from a hyphen in the package name', () => {
+    const root = new typescript.TypeScriptProject({
+      name: 'example-monorepo',
+      defaultReleaseBranch: 'main',
+      jest: false,
+      release: false,
+    });
+    const codeStyle = new typescript.TypeScriptProject({
+      parent: root,
+      outdir: 'packages/code-style',
+      name: '@example/code-style',
+      defaultReleaseBranch: 'main',
+      jest: false,
+      release: false,
+    });
+    const release = new IndependentRelease(root, {
+      credentials: GithubCredentials.fromPersonalAccessToken(),
+      pnpmVersion: '11.9.0',
+    });
+    release.addPackage(codeStyle);
+    const workflow = parse(
+      Testing.synth(root)['.github/workflows/release.yml']
+    );
+    const step = workflow.jobs.release.steps.find(
+      (candidate: { name?: string }) =>
+        candidate.name === 'Create GitHub release of @example/code-style'
+    );
+    const decide = (step.run as string)
+      .split('\n')
+      .filter((line) => !line.startsWith('gh release create'))
+      .concat('printf %s "$PRERELEASE"')
+      .join('\n');
+    const prerelease = (tag: string): string =>
+      execFileSync('bash', ['-c', decide], {
+        env: { ...process.env, TAG: tag },
+      }).toString();
+    expect(prerelease('code-style@v1.0.0')).toBe('');
+    expect(prerelease('code-style@v1.0.0-rc.1')).toBe('--prerelease');
   });
 
   it('publishes with trusted publishing, or with an npm token on request', () => {
