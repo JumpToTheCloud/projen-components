@@ -56,4 +56,29 @@ describe('ComponentPackage', () => {
     expect(manifest.engines.node).toBe('>= 24.0.0');
     expect(fixture.core.directory).toBe('core');
   });
+
+  it('links its npm page to its directory and to the issues of the repository', () => {
+    const manifest = MonorepoFixture.create().file(
+      'packages/core/package.json'
+    );
+    expect(manifest.homepage).toBe(
+      'https://github.com/example/components/tree/main/packages/core#readme'
+    );
+    expect(manifest.bugs).toEqual({
+      url: 'https://github.com/example/components/issues',
+    });
+    const custom = MonorepoFixture.create(
+      {
+        repository: 'https://github.com/example/components.git',
+        defaultReleaseBranch: 'trunk',
+      },
+      { homepage: 'https://example.dev' }
+    );
+    expect(custom.file('packages/core/package.json').homepage).toBe(
+      'https://example.dev'
+    );
+    expect(custom.file('packages/core/package.json').bugs.url).toBe(
+      'https://github.com/example/components/issues'
+    );
+  });
 });
