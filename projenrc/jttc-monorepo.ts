@@ -1,6 +1,7 @@
 import { CodeStyle } from '../packages/code-style/src';
 import { ComponentsMonorepo } from '../packages/monorepo/src';
 import { IndependentRelease } from '../packages/release/src';
+import { Vitest } from '../packages/vitest/src';
 
 /**
  * Options for the {@link JttcMonorepo}.
@@ -15,11 +16,19 @@ export interface JttcMonorepoOptions {
    * One-sentence description of the repository.
    */
   readonly description: string;
+
+  /**
+   * Root directory of the repository, for the tests of this configuration.
+   *
+   * @default "."
+   */
+  readonly outdir?: string;
 }
 
 /**
  * The root of this repository: a {@link ComponentsMonorepo} of `@jttc` packages with the shared
- * code style and a release of every package with its own version.
+ * code style, a release of every package with its own version and Vitest for the tests of the
+ * configuration in `test/`.
  */
 export class JttcMonorepo extends ComponentsMonorepo {
   /**
@@ -37,7 +46,10 @@ export class JttcMonorepo extends ComponentsMonorepo {
       repository: options.repository,
       scope: '@jttc',
       prettier: true,
+      outdir: options.outdir,
+      devDeps: ['yaml@^2'],
     });
+    new Vitest(this, { sourceDirectory: this.srcdir });
     new CodeStyle(this);
     this.independentRelease = new IndependentRelease(this, {
       credentials: this.credentials,

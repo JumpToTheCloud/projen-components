@@ -17,6 +17,9 @@ importers:
       '@typescript-eslint/parser':
         specifier: ^8
         version: 8.77.0(eslint@9.39.5)(typescript@5.9.3)
+      '@vitest/coverage-v8':
+        specifier: ^5
+        version: 5.1.2(vitest@5.1.2)
       constructs:
         specifier: ^10.5.0
         version: 10.5.0
@@ -47,6 +50,12 @@ importers:
       typescript:
         specifier: ~5.9.0
         version: 5.9.3
+      vitest:
+        specifier: ^5
+        version: 5.1.2(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(vite@8.4.6(@types/node@22.20.8)(yaml@2.9.1))
+      yaml:
+        specifier: ^2
+        version: 2.9.1
 
   packages/code-style:
     devDependencies:

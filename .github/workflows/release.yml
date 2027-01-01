@@ -205,3 +205,243 @@ jobs:
         run: |-
           case "$TAG" in *-*) PRERELEASE=--prerelease ;; *) PRERELEASE= ;; esac
           gh release create "$TAG" --title "$TAG" --notes-file packages/monorepo/dist/changelog.md --verify-tag $PRERELEASE
+  vitest-knowledge:
+    name: Publish the knowledge of @jttc/projen-vitest
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    if: needs.release.outputs.vitest-published == 'true'
+    steps:
+      - name: Checkout
+        id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ needs.release.outputs.vitest-tag }}
+      - name: Setup Node.js
+        id: setup_node_js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "22"
+      - name: Install cosign
+        id: install_cosign
+        uses: sigstore/cosign-installer@v4.1.4
+        with:
+          cosign-release: v3.1.7
+      - name: Publish packages/vitest/knowledge/
+        id: publish_packages_vitest_knowledge
+        env:
+          TAG: ${{ needs.release.outputs.vitest-tag }}
+          OKFPM_REGISTRY_HOST: ghcr.io
+          OKFPM_REGISTRY_USERNAME: ${{ github.actor }}
+          OKFPM_REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        run: |-
+          VERSION="${TAG#vitest@v}"
+          npx --yes okfpm@1.0.0 push packages/vitest/knowledge --tag "$VERSION" --strict --require-reviewed
+      - name: Sign packages/vitest/knowledge/
+        id: sign_packages_vitest_knowledge
+        env:
+          TAG: ${{ needs.release.outputs.vitest-tag }}
+          OKFPM_REGISTRY_HOST: ghcr.io
+          OKFPM_REGISTRY_USERNAME: ${{ github.actor }}
+          OKFPM_REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        run: |-
+          VERSION="${TAG#vitest@v}"
+          DIGEST=$(npx --yes okfpm@1.0.0 inspect "ghcr.io/jumptothecloud/projen-vitest-knowledge:$VERSION" --json | jq -r '.reference | split("@")[1]')
+          test -n "$DIGEST"
+          echo "$OKFPM_REGISTRY_PASSWORD" | cosign login ghcr.io --username "$OKFPM_REGISTRY_USERNAME" --password-stdin
+          cosign sign --yes "ghcr.io/jumptothecloud/projen-vitest-knowledge@$DIGEST"
+  code-style-knowledge:
+    name: Publish the knowledge of @jttc/projen-code-style
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    if: needs.release.outputs.code-style-published == 'true'
+    steps:
+      - name: Checkout
+        id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ needs.release.outputs.code-style-tag }}
+      - name: Setup Node.js
+        id: setup_node_js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "22"
+      - name: Install cosign
+        id: install_cosign
+        uses: sigstore/cosign-installer@v4.1.4
+        with:
+          cosign-release: v3.1.7
+      - name: Publish packages/code-style/knowledge/
+        id: publish_packages_code-style_knowledge
+        env:
+          TAG: ${{ needs.release.outputs.code-style-tag }}
+          OKFPM_REGISTRY_HOST: ghcr.io
+          OKFPM_REGISTRY_USERNAME: ${{ github.actor }}
+          OKFPM_REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        run: |-
+          VERSION="${TAG#code-style@v}"
+          npx --yes okfpm@1.0.0 push packages/code-style/knowledge --tag "$VERSION" --strict --require-reviewed
+      - name: Sign packages/code-style/knowledge/
+        id: sign_packages_code-style_knowledge
+        env:
+          TAG: ${{ needs.release.outputs.code-style-tag }}
+          OKFPM_REGISTRY_HOST: ghcr.io
+          OKFPM_REGISTRY_USERNAME: ${{ github.actor }}
+          OKFPM_REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        run: |-
+          VERSION="${TAG#code-style@v}"
+          DIGEST=$(npx --yes okfpm@1.0.0 inspect "ghcr.io/jumptothecloud/projen-code-style-knowledge:$VERSION" --json | jq -r '.reference | split("@")[1]')
+          test -n "$DIGEST"
+          echo "$OKFPM_REGISTRY_PASSWORD" | cosign login ghcr.io --username "$OKFPM_REGISTRY_USERNAME" --password-stdin
+          cosign sign --yes "ghcr.io/jumptothecloud/projen-code-style-knowledge@$DIGEST"
+  release-knowledge:
+    name: Publish the knowledge of @jttc/projen-release
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    if: needs.release.outputs.release-published == 'true'
+    steps:
+      - name: Checkout
+        id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ needs.release.outputs.release-tag }}
+      - name: Setup Node.js
+        id: setup_node_js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "22"
+      - name: Install cosign
+        id: install_cosign
+        uses: sigstore/cosign-installer@v4.1.4
+        with:
+          cosign-release: v3.1.7
+      - name: Publish packages/release/knowledge/
+        id: publish_packages_release_knowledge
+        env:
+          TAG: ${{ needs.release.outputs.release-tag }}
+          OKFPM_REGISTRY_HOST: ghcr.io
+          OKFPM_REGISTRY_USERNAME: ${{ github.actor }}
+          OKFPM_REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        run: |-
+          VERSION="${TAG#release@v}"
+          npx --yes okfpm@1.0.0 push packages/release/knowledge --tag "$VERSION" --strict --require-reviewed
+      - name: Sign packages/release/knowledge/
+        id: sign_packages_release_knowledge
+        env:
+          TAG: ${{ needs.release.outputs.release-tag }}
+          OKFPM_REGISTRY_HOST: ghcr.io
+          OKFPM_REGISTRY_USERNAME: ${{ github.actor }}
+          OKFPM_REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        run: |-
+          VERSION="${TAG#release@v}"
+          DIGEST=$(npx --yes okfpm@1.0.0 inspect "ghcr.io/jumptothecloud/projen-release-knowledge:$VERSION" --json | jq -r '.reference | split("@")[1]')
+          test -n "$DIGEST"
+          echo "$OKFPM_REGISTRY_PASSWORD" | cosign login ghcr.io --username "$OKFPM_REGISTRY_USERNAME" --password-stdin
+          cosign sign --yes "ghcr.io/jumptothecloud/projen-release-knowledge@$DIGEST"
+  starlight-knowledge:
+    name: Publish the knowledge of @jttc/projen-starlight
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    if: needs.release.outputs.starlight-published == 'true'
+    steps:
+      - name: Checkout
+        id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ needs.release.outputs.starlight-tag }}
+      - name: Setup Node.js
+        id: setup_node_js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "22"
+      - name: Install cosign
+        id: install_cosign
+        uses: sigstore/cosign-installer@v4.1.4
+        with:
+          cosign-release: v3.1.7
+      - name: Publish packages/starlight/knowledge/
+        id: publish_packages_starlight_knowledge
+        env:
+          TAG: ${{ needs.release.outputs.starlight-tag }}
+          OKFPM_REGISTRY_HOST: ghcr.io
+          OKFPM_REGISTRY_USERNAME: ${{ github.actor }}
+          OKFPM_REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        run: |-
+          VERSION="${TAG#starlight@v}"
+          npx --yes okfpm@1.0.0 push packages/starlight/knowledge --tag "$VERSION" --strict --require-reviewed
+      - name: Sign packages/starlight/knowledge/
+        id: sign_packages_starlight_knowledge
+        env:
+          TAG: ${{ needs.release.outputs.starlight-tag }}
+          OKFPM_REGISTRY_HOST: ghcr.io
+          OKFPM_REGISTRY_USERNAME: ${{ github.actor }}
+          OKFPM_REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        run: |-
+          VERSION="${TAG#starlight@v}"
+          DIGEST=$(npx --yes okfpm@1.0.0 inspect "ghcr.io/jumptothecloud/projen-starlight-knowledge:$VERSION" --json | jq -r '.reference | split("@")[1]')
+          test -n "$DIGEST"
+          echo "$OKFPM_REGISTRY_PASSWORD" | cosign login ghcr.io --username "$OKFPM_REGISTRY_USERNAME" --password-stdin
+          cosign sign --yes "ghcr.io/jumptothecloud/projen-starlight-knowledge@$DIGEST"
+  monorepo-knowledge:
+    name: Publish the knowledge of @jttc/projen-monorepo
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    if: needs.release.outputs.monorepo-published == 'true'
+    steps:
+      - name: Checkout
+        id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ needs.release.outputs.monorepo-tag }}
+      - name: Setup Node.js
+        id: setup_node_js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "22"
+      - name: Install cosign
+        id: install_cosign
+        uses: sigstore/cosign-installer@v4.1.4
+        with:
+          cosign-release: v3.1.7
+      - name: Publish packages/monorepo/knowledge/
+        id: publish_packages_monorepo_knowledge
+        env:
+          TAG: ${{ needs.release.outputs.monorepo-tag }}
+          OKFPM_REGISTRY_HOST: ghcr.io
+          OKFPM_REGISTRY_USERNAME: ${{ github.actor }}
+          OKFPM_REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        run: |-
+          VERSION="${TAG#monorepo@v}"
+          npx --yes okfpm@1.0.0 push packages/monorepo/knowledge --tag "$VERSION" --strict --require-reviewed
+      - name: Sign packages/monorepo/knowledge/
+        id: sign_packages_monorepo_knowledge
+        env:
+          TAG: ${{ needs.release.outputs.monorepo-tag }}
+          OKFPM_REGISTRY_HOST: ghcr.io
+          OKFPM_REGISTRY_USERNAME: ${{ github.actor }}
+          OKFPM_REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        run: |-
+          VERSION="${TAG#monorepo@v}"
+          DIGEST=$(npx --yes okfpm@1.0.0 inspect "ghcr.io/jumptothecloud/projen-monorepo-knowledge:$VERSION" --json | jq -r '.reference | split("@")[1]')
+          test -n "$DIGEST"
+          echo "$OKFPM_REGISTRY_PASSWORD" | cosign login ghcr.io --username "$OKFPM_REGISTRY_USERNAME" --password-stdin
+          cosign sign --yes "ghcr.io/jumptothecloud/projen-monorepo-knowledge@$DIGEST"

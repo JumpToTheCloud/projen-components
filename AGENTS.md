@@ -10,7 +10,8 @@ projen-components is a monorepo of generic [projen](https://projen.io) component
 |---|---|---|
 | `packages/<package>/` | A package of components, such as `packages/vitest/` with `Vitest` | npm package `@jttc/projen-<package>` |
 | `packages/<package>/knowledge/` | The OKF bundle of the package: how to use its components | OCI artifact with the version of its package |
-| `projenrc/` | The components made to measure for this repository: `JttcMonorepo` and `JttcPackage`, subclasses of `@jttc/projen-monorepo` | not published |
+| `projenrc/` | The components made to measure for this repository: `JttcMonorepo` and `JttcPackage`, subclasses of `@jttc/projen-monorepo`, and `KnowledgePublishing` | not published |
+| `test/projenrc/` | Synthesis tests of the components of `projenrc/` | not published |
 
 A package groups the components that cannot be used apart; otherwise every component is its own package.
 
@@ -34,6 +35,7 @@ Run from the repository root unless noted.
 | `pnpm install` | Install the workspace |
 | `npx projen` | Synthesize the configuration files |
 | `npx projen build` | Synthesize, type-check the configuration, then compile, test, lint and pack every package |
+| `npx projen test` | Synthesis tests of `projenrc/`, then ESLint |
 | `cd packages/<package> && npx projen test` | Unit tests of one package with coverage, then ESLint |
 | `cd packages/<package> && npx projen test:watch` | Unit tests of one package in watch mode |
 
@@ -61,7 +63,7 @@ A change is done when `npx projen build` passes and leaves no uncommitted genera
 - Every package has its own version, its own tag (`<package>@v<version>`) and its own changelog, computed only from the commits that touch its directory.
 - Never edit a version field by hand.
 - Only `feat` and `fix` commits release a package. A `docs` commit that only changes a bundle does not: an important knowledge fix goes out as `fix(<package>)`.
-- The npm package and the OKF bundle of a package are released together and share its version.
+- The npm package and the OKF bundle of a package are released together and share its version: after a package is published, its `<package>-knowledge` job (`KnowledgePublishing`) pushes its bundle with `okfpm push --strict --require-reviewed` under the same version and signs its digest with keyless cosign. A bundle with a concept no person has reviewed is not published, and a bundle whose root `index.md` has no `x-okfpm-repository` is local only.
 - The `IndependentRelease` of `JttcMonorepo` releases every package from `.github/workflows/release.yml` with npm trusted publishing. A package with `prerelease: 'rc'` is released as `<major>.0.0-rc.<n>` on the dist-tag `next`; removing it releases `<major>.0.0` on `latest`.
 - The first version of a package is published by hand from a terminal, because npm only accepts a trusted publisher for a package that exists. From a clean `main`:
 
@@ -74,10 +76,12 @@ A change is done when `npx projen build` passes and leaves no uncommitted genera
   git tag -a <package>@v<version> -m <package>@v<version>
   git push --atomic origin <every new tag>
   gh release create <package>@v<version> --prerelease --notes-file packages/<package>/dist/changelog.md
+  OKFPM_REGISTRY_HOST=ghcr.io OKFPM_REGISTRY_USERNAME=<user> OKFPM_REGISTRY_PASSWORD=<token with write:packages> \
+    npx -y okfpm@1.0.0 push packages/<package>/knowledge --tag <version> --strict --require-reviewed
   npx projen release:unbump
   ```
 
-  Publish the packages in the order of their dependencies (`vitest`, `code-style`, `release`, `starlight`, `monorepo`). Then, on npmjs.com, add the trusted publisher of every package: the repository `JumpToTheCloud/projen-components` and the workflow `release.yml`. From then on, the workflow publishes every new version.
+  Publish the packages in the order of their dependencies (`vitest`, `code-style`, `release`, `starlight`, `monorepo`). The first bundle is not signed. Then, on npmjs.com, add the trusted publisher of every package: the repository `JumpToTheCloud/projen-components` and the workflow `release.yml`, with no environment; npm drops a trusted publisher that no publication validates within 2 days. On GitHub, make every `projen-<package>-knowledge` package public and give the repository write access in its Manage Actions access. From then on, the workflow publishes and signs every new version.
 
 ## Commits and pull requests
 

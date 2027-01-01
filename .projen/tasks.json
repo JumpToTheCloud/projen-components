@@ -342,7 +342,31 @@
       "description": "Run tests",
       "steps": [
         {
+          "exec": "vitest run --project unit --coverage --reporter=default --reporter=junit --outputFile.junit=test-reports/unit.xml",
+          "receiveArgs": true
+        },
+        {
           "spawn": "eslint"
+        }
+      ]
+    },
+    "test:update": {
+      "name": "test:update",
+      "description": "Run the unit tests and update their snapshots",
+      "steps": [
+        {
+          "exec": "vitest run --project unit --update",
+          "receiveArgs": true
+        }
+      ]
+    },
+    "test:watch": {
+      "name": "test:watch",
+      "description": "Run the unit tests in watch mode",
+      "steps": [
+        {
+          "exec": "vitest --project unit",
+          "receiveArgs": true
         }
       ]
     },
@@ -376,6 +400,7 @@
             "@types/node",
             "@typescript-eslint/eslint-plugin",
             "@typescript-eslint/parser",
+            "@vitest/coverage-v8",
             "constructs",
             "eslint-config-prettier",
             "eslint-import-resolver-typescript",
@@ -385,7 +410,9 @@
             "prettier",
             "projen",
             "ts-node",
-            "typescript"
+            "typescript",
+            "vitest",
+            "yaml"
           ]
         },
         {
