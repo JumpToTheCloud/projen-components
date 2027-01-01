@@ -49,4 +49,15 @@ new ComponentPackage({
   prerelease: 'rc',
 });
 
+new ComponentPackage({
+  parent: root,
+  directory: 'monorepo',
+  description:
+    'projen project types for a pnpm monorepo of projen component packages, without opinions on tests, style or release.',
+  keywords: ['monorepo', 'pnpm', 'workspace', 'components'],
+  devDeps: ['yaml@^2'],
+  majorVersion: 1,
+  prerelease: 'rc',
+});
+
 root.synth();

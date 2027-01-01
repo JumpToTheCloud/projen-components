@@ -23,6 +23,8 @@ jobs:
       release-published: ${{ steps.publication.outputs.release-published }}
       starlight-tag: ${{ steps.check.outputs.starlight-tag }}
       starlight-published: ${{ steps.publication.outputs.starlight-published }}
+      monorepo-tag: ${{ steps.check.outputs.monorepo-tag }}
+      monorepo-published: ${{ steps.publication.outputs.monorepo-published }}
     env:
       CI: "true"
       RELEASE: "true"
@@ -88,6 +90,9 @@ jobs:
           TAG=$(cat packages/starlight/dist/releasetag.txt)
           echo "starlight-tag=$TAG" >> $GITHUB_OUTPUT
           if git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null; then echo "$TAG already exists"; echo "starlight-published=false" >> $GITHUB_OUTPUT; else echo "starlight-published=true" >> $GITHUB_OUTPUT; TAGS="$TAGS $TAG"; fi
+          TAG=$(cat packages/monorepo/dist/releasetag.txt)
+          echo "monorepo-tag=$TAG" >> $GITHUB_OUTPUT
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null; then echo "$TAG already exists"; echo "monorepo-published=false" >> $GITHUB_OUTPUT; else echo "monorepo-published=true" >> $GITHUB_OUTPUT; TAGS="$TAGS $TAG"; fi
           TAGS="${TAGS# }"
           echo "tags=$TAGS" >> $GITHUB_OUTPUT
           if [ -n "$TAGS" ]; then echo "any=true" >> $GITHUB_OUTPUT; else echo "No package has a new version"; echo "any=false" >> $GITHUB_OUTPUT; fi
@@ -127,6 +132,14 @@ jobs:
         id: run_post-publish_tasks_of_jttc_projen-starlight
         if: ${{ steps.check.outputs.starlight-published == 'true' && !inputs.dry_run }}
         run: pnpm exec projen release:starlight:post-publish
+      - name: Publish @jttc/projen-monorepo
+        id: publish_jttc_projen-monorepo
+        if: ${{ steps.check.outputs.monorepo-published == 'true' && !inputs.dry_run }}
+        run: pnpm exec projen release:monorepo:publish
+      - name: Run post-publish tasks of @jttc/projen-monorepo
+        id: run_post-publish_tasks_of_jttc_projen-monorepo
+        if: ${{ steps.check.outputs.monorepo-published == 'true' && !inputs.dry_run }}
+        run: pnpm exec projen release:monorepo:post-publish
       - name: Commit, tag and push
         id: commit_tag_and_push
         if: ${{ steps.check.outputs.any == 'true' && !inputs.dry_run }}
@@ -146,6 +159,7 @@ jobs:
           echo "code-style-published=${{ steps.check.outputs.code-style-published }}" >> $GITHUB_OUTPUT
           echo "release-published=${{ steps.check.outputs.release-published }}" >> $GITHUB_OUTPUT
           echo "starlight-published=${{ steps.check.outputs.starlight-published }}" >> $GITHUB_OUTPUT
+          echo "monorepo-published=${{ steps.check.outputs.monorepo-published }}" >> $GITHUB_OUTPUT
       - name: Create GitHub release of @jttc/projen-vitest
         id: create_github_release_of_jttc_projen-vitest
         if: ${{ steps.check.outputs.vitest-published == 'true' && !inputs.dry_run }}
@@ -182,3 +196,12 @@ jobs:
         run: |-
           case "$TAG" in *-*) PRERELEASE=--prerelease ;; *) PRERELEASE= ;; esac
           gh release create "$TAG" --title "$TAG" --notes-file packages/starlight/dist/changelog.md --verify-tag $PRERELEASE
+      - name: Create GitHub release of @jttc/projen-monorepo
+        id: create_github_release_of_jttc_projen-monorepo
+        if: ${{ steps.check.outputs.monorepo-published == 'true' && !inputs.dry_run }}
+        env:
+          TAG: ${{ steps.check.outputs.monorepo-tag }}
+          GH_TOKEN: ${{ steps.generate_token.outputs.token }}
+        run: |-
+          case "$TAG" in *-*) PRERELEASE=--prerelease ;; *) PRERELEASE= ;; esac
+          gh release create "$TAG" --title "$TAG" --notes-file packages/monorepo/dist/changelog.md --verify-tag $PRERELEASE

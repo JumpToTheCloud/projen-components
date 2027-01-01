@@ -18,6 +18,7 @@ The components come from the configuration of [okfpm](https://github.com/JumpToT
 | Package | Version | What it does |
 |---|---|---|
 | [`@jttc/projen-code-style`](packages/code-style) | [![npm](https://img.shields.io/npm/v/@jttc/projen-code-style)](https://www.npmjs.com/package/@jttc/projen-code-style) | Applies the shared code style: Prettier settings and the ESLint order of class members |
+| [`@jttc/projen-monorepo`](packages/monorepo) | [![npm](https://img.shields.io/npm/v/@jttc/projen-monorepo)](https://www.npmjs.com/package/@jttc/projen-monorepo) | Project types for a pnpm monorepo of projen component packages, without opinions on tests, style or release |
 | [`@jttc/projen-release`](packages/release) | [![npm](https://img.shields.io/npm/v/@jttc/projen-release)](https://www.npmjs.com/package/@jttc/projen-release) | Releases npm packages from GitHub Actions, with one shared version or one version per package |
 | [`@jttc/projen-starlight`](packages/starlight) | [![npm](https://img.shields.io/npm/v/@jttc/projen-starlight)](https://www.npmjs.com/package/@jttc/projen-starlight) | Generates an Astro Starlight documentation site and publishes it to GitHub Pages |
 | [`@jttc/projen-vitest`](packages/vitest) | [![npm](https://img.shields.io/npm/v/@jttc/projen-vitest)](https://www.npmjs.com/package/@jttc/projen-vitest) | Replaces Jest with Vitest, with unit, integration and end-to-end test projects |

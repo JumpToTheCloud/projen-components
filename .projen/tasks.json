@@ -193,6 +193,11 @@
           "exec": "npx projen bump",
           "name": "Bump @jttc/projen-starlight",
           "cwd": "packages/starlight"
+        },
+        {
+          "exec": "npx projen bump",
+          "name": "Bump @jttc/projen-monorepo",
+          "cwd": "packages/monorepo"
         }
       ]
     },
@@ -210,6 +215,27 @@
         {
           "exec": "if npm view \"@jttc/projen-code-style@$VERSION\" version > /dev/null 2>&1; then echo \"@jttc/projen-code-style@$VERSION is already published\"; else case \"$VERSION\" in *-*) DIST_TAG=next ;; *) DIST_TAG=latest ;; esac; npm publish \"packages/code-style/dist/js/jttc-projen-code-style-$VERSION.tgz\" --provenance --access public --tag \"$DIST_TAG\"; fi",
           "name": "Publish @jttc/projen-code-style"
+        }
+      ],
+      "shell": [
+        "bash",
+        "-c"
+      ]
+    },
+    "release:monorepo:post-publish": {
+      "name": "release:monorepo:post-publish",
+      "description": "Run every task that needs @jttc/projen-monorepo published, before the release commit"
+    },
+    "release:monorepo:publish": {
+      "name": "release:monorepo:publish",
+      "description": "Publish @jttc/projen-monorepo if npm does not have its version yet",
+      "env": {
+        "VERSION": "$(cat packages/monorepo/dist/version.txt)"
+      },
+      "steps": [
+        {
+          "exec": "if npm view \"@jttc/projen-monorepo@$VERSION\" version > /dev/null 2>&1; then echo \"@jttc/projen-monorepo@$VERSION is already published\"; else case \"$VERSION\" in *-*) DIST_TAG=next ;; *) DIST_TAG=latest ;; esac; npm publish \"packages/monorepo/dist/js/jttc-projen-monorepo-$VERSION.tgz\" --provenance --access public --tag \"$DIST_TAG\"; fi",
+          "name": "Publish @jttc/projen-monorepo"
         }
       ],
       "shell": [
@@ -282,6 +308,11 @@
           "exec": "npx projen unbump",
           "name": "Unbump @jttc/projen-starlight",
           "cwd": "packages/starlight"
+        },
+        {
+          "exec": "npx projen unbump",
+          "name": "Unbump @jttc/projen-monorepo",
+          "cwd": "packages/monorepo"
         }
       ]
     },
