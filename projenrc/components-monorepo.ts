@@ -3,6 +3,7 @@ import { GithubCredentials, PullRequestLintTrigger } from 'projen/lib/github';
 import { AppPermission } from 'projen/lib/github/workflows-model';
 import { UpgradeDependenciesSchedule } from 'projen/lib/javascript';
 import { Toolchain } from './toolchain';
+import { CodeStyle } from '../packages/code-style/src';
 
 /**
  * Options for the {@link ComponentsMonorepo}.
@@ -73,6 +74,7 @@ export class ComponentsMonorepo extends typescript.TypeScriptProject {
       },
       tsconfig: {
         compilerOptions: {
+          rootDir: '.',
           types: ['node'],
         },
       },
@@ -119,5 +121,7 @@ export class ComponentsMonorepo extends typescript.TypeScriptProject {
       'pnpm --recursive --workspace-concurrency=1 run build',
       { name: 'Build every package' }
     );
+
+    new CodeStyle(this);
   }
 }
