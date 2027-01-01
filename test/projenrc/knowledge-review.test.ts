@@ -27,6 +27,9 @@ describe('KnowledgeReview', () => {
     });
     expect(workflow.jobs.review.name).toBe(KnowledgeReview.CHECK_NAME);
     expect(workflow.jobs.review.permissions).toEqual({ contents: 'read' });
+    expect(workflow.jobs.review.steps[0].with['persist-credentials']).toBe(
+      false
+    );
   });
 
   it('reviews every bundle, published or not, strictly', () => {
