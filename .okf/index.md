@@ -8,6 +8,7 @@ No bundles are installed yet: run "okfpm add <registry>/<repository>:<version>".
 ## Written in this project
 
 * [@jttc/projen-code-style knowledge](../packages/code-style/knowledge/index.md) - How to apply the shared code style, Prettier settings and the ESLint order of class members, to a projen Node project with @jttc/projen-code-style. (packages/code-style/knowledge/)
+* [Knowledge](../packages/monorepo/knowledge/index.md) - OKF knowledge written in packages/monorepo/knowledge/. (packages/monorepo/knowledge/)
 * [@jttc/projen-release knowledge](../packages/release/knowledge/index.md) - How to release npm packages from GitHub Actions, with one shared version or one version per package, with the projen components of @jttc/projen-release. (packages/release/knowledge/)
-* [Knowledge](../packages/starlight/knowledge/index.md) - OKF knowledge written in packages/starlight/knowledge/. (packages/starlight/knowledge/)
+* [@jttc/projen-starlight knowledge](../packages/starlight/knowledge/index.md) - How to generate an Astro Starlight documentation site and publish it to GitHub Pages with the projen components of @jttc/projen-starlight. (packages/starlight/knowledge/)
 * [@jttc/projen-vitest knowledge](../packages/vitest/knowledge/index.md) - How to replace Jest with Vitest in a projen Node project with the Vitest component of @jttc/projen-vitest. (packages/vitest/knowledge/)

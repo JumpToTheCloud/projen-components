@@ -19,6 +19,8 @@
     "release:bump": "projen release:bump",
     "release:code-style:post-publish": "projen release:code-style:post-publish",
     "release:code-style:publish": "projen release:code-style:publish",
+    "release:monorepo:post-publish": "projen release:monorepo:post-publish",
+    "release:monorepo:publish": "projen release:monorepo:publish",
     "release:release:post-publish": "projen release:release:post-publish",
     "release:release:publish": "projen release:release:publish",
     "release:starlight:post-publish": "projen release:starlight:post-publish",
