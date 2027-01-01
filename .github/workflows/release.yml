@@ -220,6 +220,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ needs.release.outputs.vitest-tag }}
+          persist-credentials: false
       - name: Setup Node.js
         id: setup_node_js
         uses: actions/setup-node@v7.2.0
@@ -251,8 +252,7 @@ jobs:
           VERSION="${TAG#vitest@v}"
           DIGEST=$(npx --yes okfpm@1.0.0 inspect "ghcr.io/jumptothecloud/projen-vitest-knowledge:$VERSION" --json | jq -r '.reference | split("@")[1]')
           test -n "$DIGEST"
-          echo "$OKFPM_REGISTRY_PASSWORD" | cosign login ghcr.io --username "$OKFPM_REGISTRY_USERNAME" --password-stdin
-          cosign sign --yes "ghcr.io/jumptothecloud/projen-vitest-knowledge@$DIGEST"
+          cosign sign --yes --registry-username "$OKFPM_REGISTRY_USERNAME" --registry-password "$OKFPM_REGISTRY_PASSWORD" "ghcr.io/jumptothecloud/projen-vitest-knowledge@$DIGEST"
   code-style-knowledge:
     name: Publish the knowledge of @jttc/projen-code-style
     needs: release
@@ -268,6 +268,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ needs.release.outputs.code-style-tag }}
+          persist-credentials: false
       - name: Setup Node.js
         id: setup_node_js
         uses: actions/setup-node@v7.2.0
@@ -299,8 +300,7 @@ jobs:
           VERSION="${TAG#code-style@v}"
           DIGEST=$(npx --yes okfpm@1.0.0 inspect "ghcr.io/jumptothecloud/projen-code-style-knowledge:$VERSION" --json | jq -r '.reference | split("@")[1]')
           test -n "$DIGEST"
-          echo "$OKFPM_REGISTRY_PASSWORD" | cosign login ghcr.io --username "$OKFPM_REGISTRY_USERNAME" --password-stdin
-          cosign sign --yes "ghcr.io/jumptothecloud/projen-code-style-knowledge@$DIGEST"
+          cosign sign --yes --registry-username "$OKFPM_REGISTRY_USERNAME" --registry-password "$OKFPM_REGISTRY_PASSWORD" "ghcr.io/jumptothecloud/projen-code-style-knowledge@$DIGEST"
   release-knowledge:
     name: Publish the knowledge of @jttc/projen-release
     needs: release
@@ -316,6 +316,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ needs.release.outputs.release-tag }}
+          persist-credentials: false
       - name: Setup Node.js
         id: setup_node_js
         uses: actions/setup-node@v7.2.0
@@ -347,8 +348,7 @@ jobs:
           VERSION="${TAG#release@v}"
           DIGEST=$(npx --yes okfpm@1.0.0 inspect "ghcr.io/jumptothecloud/projen-release-knowledge:$VERSION" --json | jq -r '.reference | split("@")[1]')
           test -n "$DIGEST"
-          echo "$OKFPM_REGISTRY_PASSWORD" | cosign login ghcr.io --username "$OKFPM_REGISTRY_USERNAME" --password-stdin
-          cosign sign --yes "ghcr.io/jumptothecloud/projen-release-knowledge@$DIGEST"
+          cosign sign --yes --registry-username "$OKFPM_REGISTRY_USERNAME" --registry-password "$OKFPM_REGISTRY_PASSWORD" "ghcr.io/jumptothecloud/projen-release-knowledge@$DIGEST"
   starlight-knowledge:
     name: Publish the knowledge of @jttc/projen-starlight
     needs: release
@@ -364,6 +364,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ needs.release.outputs.starlight-tag }}
+          persist-credentials: false
       - name: Setup Node.js
         id: setup_node_js
         uses: actions/setup-node@v7.2.0
@@ -395,8 +396,7 @@ jobs:
           VERSION="${TAG#starlight@v}"
           DIGEST=$(npx --yes okfpm@1.0.0 inspect "ghcr.io/jumptothecloud/projen-starlight-knowledge:$VERSION" --json | jq -r '.reference | split("@")[1]')
           test -n "$DIGEST"
-          echo "$OKFPM_REGISTRY_PASSWORD" | cosign login ghcr.io --username "$OKFPM_REGISTRY_USERNAME" --password-stdin
-          cosign sign --yes "ghcr.io/jumptothecloud/projen-starlight-knowledge@$DIGEST"
+          cosign sign --yes --registry-username "$OKFPM_REGISTRY_USERNAME" --registry-password "$OKFPM_REGISTRY_PASSWORD" "ghcr.io/jumptothecloud/projen-starlight-knowledge@$DIGEST"
   monorepo-knowledge:
     name: Publish the knowledge of @jttc/projen-monorepo
     needs: release
@@ -412,6 +412,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ needs.release.outputs.monorepo-tag }}
+          persist-credentials: false
       - name: Setup Node.js
         id: setup_node_js
         uses: actions/setup-node@v7.2.0
@@ -443,5 +444,4 @@ jobs:
           VERSION="${TAG#monorepo@v}"
           DIGEST=$(npx --yes okfpm@1.0.0 inspect "ghcr.io/jumptothecloud/projen-monorepo-knowledge:$VERSION" --json | jq -r '.reference | split("@")[1]')
           test -n "$DIGEST"
-          echo "$OKFPM_REGISTRY_PASSWORD" | cosign login ghcr.io --username "$OKFPM_REGISTRY_USERNAME" --password-stdin
-          cosign sign --yes "ghcr.io/jumptothecloud/projen-monorepo-knowledge@$DIGEST"
+          cosign sign --yes --registry-username "$OKFPM_REGISTRY_USERNAME" --registry-password "$OKFPM_REGISTRY_PASSWORD" "ghcr.io/jumptothecloud/projen-monorepo-knowledge@$DIGEST"

@@ -96,7 +96,7 @@ export class KnowledgePublishing {
       {
         name: 'Checkout',
         uses: KnowledgePublishing.CHECKOUT_ACTION,
-        with: { ref: release.tagExpression },
+        with: { ref: release.tagExpression, 'persist-credentials': false },
       },
       {
         name: 'Setup Node.js',
@@ -123,8 +123,7 @@ export class KnowledgePublishing {
           version,
           `DIGEST=$(${okfpm} inspect "${repository}:$VERSION" --json | jq -r '.reference | split("@")[1]')`,
           'test -n "$DIGEST"',
-          `echo "$OKFPM_REGISTRY_PASSWORD" | cosign login ${registry.OKFPM_REGISTRY_HOST} --username "$OKFPM_REGISTRY_USERNAME" --password-stdin`,
-          `cosign sign --yes "${repository}@$DIGEST"`,
+          `cosign sign --yes --registry-username "$OKFPM_REGISTRY_USERNAME" --registry-password "$OKFPM_REGISTRY_PASSWORD" "${repository}@$DIGEST"`,
         ].join('\n'),
       },
     ];

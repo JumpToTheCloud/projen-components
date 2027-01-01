@@ -67,7 +67,21 @@ describe('KnowledgePublishing', () => {
     ]);
     const sign: string = steps[4].run;
     expect(sign).toContain(`inspect "${REPOSITORY}:$VERSION" --json`);
-    expect(sign).toContain(`cosign sign --yes "${REPOSITORY}@$DIGEST"`);
+    expect(sign).toContain(
+      `cosign sign --yes --registry-username "$OKFPM_REGISTRY_USERNAME" --registry-password "$OKFPM_REGISTRY_PASSWORD" "${REPOSITORY}@$DIGEST"`
+    );
+  });
+
+  it('never writes a credential to the disk of the runner', () => {
+    const fixture = create().writeBundle('core', [
+      `x-okfpm-repository: "${REPOSITORY}"`,
+    ]);
+    fixture.addPackage('core');
+    const steps = fixture.releaseJobs['core-knowledge'].steps;
+    expect(steps[0].with['persist-credentials']).toBe(false);
+    expect(
+      steps.map((step: { run?: string }) => step.run ?? '').join('\n')
+    ).not.toContain('login');
   });
 
   it('never publishes a bundle that is local only, nor the bundle of a package that is not released', () => {

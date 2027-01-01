@@ -74,7 +74,11 @@ export class KnowledgeReview extends Component {
       workflowDispatch: {},
     });
     const steps: JobStep[] = [
-      { name: 'Checkout', uses: KnowledgePublishing.CHECKOUT_ACTION },
+      {
+        name: 'Checkout',
+        uses: KnowledgePublishing.CHECKOUT_ACTION,
+        with: { 'persist-credentials': false },
+      },
       {
         name: 'Setup Node.js',
         uses: KnowledgePublishing.NODE_ACTION,
