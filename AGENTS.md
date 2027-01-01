@@ -64,7 +64,7 @@ A change is done when `npx projen build` passes and leaves no uncommitted genera
 - Never edit a version field by hand.
 - Only `feat` and `fix` commits release a package. A `docs` commit that only changes a bundle does not: an important knowledge fix goes out as `fix(<package>)`.
 - The npm package and the OKF bundle of a package are released together and share its version: after a package is published, its `<package>-knowledge` job (`KnowledgePublishing`) pushes its bundle with `okfpm push --strict --require-reviewed` under the same version and signs its digest with keyless cosign. A bundle with a concept no person has reviewed is not published, and a bundle whose root `index.md` has no `x-okfpm-repository` is local only.
-- The `IndependentRelease` of `JttcMonorepo` releases every package from `.github/workflows/release.yml` with npm trusted publishing. A package with `prerelease: 'rc'` is released as `<major>.0.0-rc.<n>` on the dist-tag `next`; removing it releases `<major>.0.0` on `latest`.
+- The `IndependentRelease` of `JttcMonorepo` releases every package from `.github/workflows/release.yml` with npm trusted publishing. A package with `prerelease: 'rc'` is released as `<major>.0.0-rc.<n>` on the dist-tag `next`; removing it releases `<major>.0.0` on `latest`. Every package is stable: none has `prerelease`, so each release goes to `latest`.
 - The first version of a package is published by hand from a terminal, because npm only accepts a trusted publisher for a package that exists. From a clean `main`:
 
   ```sh

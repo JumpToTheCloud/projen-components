@@ -13,7 +13,6 @@ new JttcPackage({
     'projen component that replaces Jest with Vitest: unit, integration and end-to-end projects.',
   keywords: ['vitest', 'testing'],
   majorVersion: 1,
-  prerelease: 'rc',
 });
 
 new JttcPackage({
@@ -23,7 +22,6 @@ new JttcPackage({
     'projen component that applies a shared code style: Prettier settings and the ESLint order of class members.',
   keywords: ['prettier', 'eslint', 'code-style'],
   majorVersion: 1,
-  prerelease: 'rc',
 });
 
 new JttcPackage({
@@ -34,7 +32,6 @@ new JttcPackage({
   keywords: ['release', 'npm', 'github-actions', 'monorepo'],
   devDeps: ['yaml@^2'],
   majorVersion: 1,
-  prerelease: 'rc',
 });
 
 new JttcPackage({
@@ -46,7 +43,6 @@ new JttcPackage({
   deps: ['@jttc/projen-release@workspace:^'],
   devDeps: ['yaml@^2'],
   majorVersion: 1,
-  prerelease: 'rc',
 });
 
 new JttcPackage({
@@ -57,7 +53,6 @@ new JttcPackage({
   keywords: ['monorepo', 'pnpm', 'workspace', 'components'],
   devDeps: ['yaml@^2'],
   majorVersion: 1,
-  prerelease: 'rc',
 });
 
 root.synth();
