@@ -49,7 +49,8 @@ export interface ComponentPackageOptions extends Omit<
  * `<scope>/<packagePrefix><directory>`.
  *
  * projen and constructs are peer dependencies, so the components run with the projen of the
- * project that uses them. It has no opinion on tests, code style or releases: compose them in a
+ * project that uses them. Its npm page links to its directory in the repository and to the issues
+ * of the repository. It has no opinion on tests, code style or releases: compose them in a
  * subclass in `projenrc/`.
  */
 export class ComponentPackage extends typescript.TypeScriptProject {
@@ -70,7 +71,10 @@ export class ComponentPackage extends typescript.TypeScriptProject {
     const monorepo = options.parent;
     const toolchain = monorepo.toolchain;
     const outdir = `${monorepo.packagesDirectory}/${options.directory}`;
+    const repository = monorepo.repository.replace(/\.git$/, '');
     super({
+      homepage: `${repository}/tree/${monorepo.defaultReleaseBranch}/${outdir}#readme`,
+      bugsUrl: `${repository}/issues`,
       license: monorepo.package.license,
       sampleCode: false,
       release: false,
