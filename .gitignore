@@ -50,3 +50,4 @@ jspm_packages/
 /test-reports/
 !/.github/workflows/release.yml
 !/.projenrc.ts
+!/.github/workflows/knowledge.yml

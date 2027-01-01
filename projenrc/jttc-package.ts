@@ -1,4 +1,5 @@
-import { join } from 'node:path';
+import { existsSync } from 'node:fs';
+import { join, posix, relative, sep } from 'node:path';
 import { JttcMonorepo } from './jttc-monorepo';
 import { KnowledgePublishing } from './knowledge-publishing';
 import { CodeStyle } from '../packages/code-style/src';
@@ -64,6 +65,12 @@ export class JttcPackage extends ComponentPackage {
     super({ ...options, release: false, prettier: true });
     new Vitest(this);
     new CodeStyle(this);
+    const knowledge = join(this.outdir, ComponentPackage.KNOWLEDGE_DIRECTORY);
+    if (existsSync(join(knowledge, 'index.md'))) {
+      options.parent.knowledgeReview.addBundle(
+        relative(options.parent.outdir, knowledge).split(sep).join(posix.sep)
+      );
+    }
     if (options.release ?? true) {
       this.packageRelease = options.parent.independentRelease.addPackage(this, {
         majorVersion: options.majorVersion,

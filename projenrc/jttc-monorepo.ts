@@ -1,3 +1,4 @@
+import { KnowledgeReview } from './knowledge-review';
 import { CodeStyle } from '../packages/code-style/src';
 import { ComponentsMonorepo } from '../packages/monorepo/src';
 import { IndependentRelease } from '../packages/release/src';
@@ -37,6 +38,11 @@ export class JttcMonorepo extends ComponentsMonorepo {
   public readonly independentRelease: IndependentRelease;
 
   /**
+   * Checks on every pull request that every concept of every bundle is reviewed.
+   */
+  public readonly knowledgeReview: KnowledgeReview;
+
+  /**
    * @param options the project options
    */
   public constructor(options: JttcMonorepoOptions) {
@@ -56,5 +62,9 @@ export class JttcMonorepo extends ComponentsMonorepo {
       pnpmVersion: this.toolchain.pnpmVersion,
       nodeVersion: this.toolchain.workflowNodeVersion,
     });
+    this.knowledgeReview = new KnowledgeReview(
+      this,
+      this.toolchain.workflowNodeVersion
+    );
   }
 }

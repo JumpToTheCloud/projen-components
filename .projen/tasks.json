@@ -148,6 +148,27 @@
         }
       ]
     },
+    "knowledge:review": {
+      "name": "knowledge:review",
+      "description": "Validate every OKF bundle strictly and fail for every concept no person has reviewed",
+      "steps": [
+        {
+          "exec": "npx --yes okfpm@1.0.0 validate packages/vitest/knowledge --strict --require-reviewed"
+        },
+        {
+          "exec": "npx --yes okfpm@1.0.0 validate packages/code-style/knowledge --strict --require-reviewed"
+        },
+        {
+          "exec": "npx --yes okfpm@1.0.0 validate packages/release/knowledge --strict --require-reviewed"
+        },
+        {
+          "exec": "npx --yes okfpm@1.0.0 validate packages/starlight/knowledge --strict --require-reviewed"
+        },
+        {
+          "exec": "npx --yes okfpm@1.0.0 validate packages/monorepo/knowledge --strict --require-reviewed"
+        }
+      ]
+    },
     "package": {
       "name": "package",
       "description": "Creates the distribution package"
