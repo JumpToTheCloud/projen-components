@@ -42,3 +42,5 @@ jspm_packages/
 !/vitest.config.mts
 /coverage/
 /test-reports/
+/dist/changelog.md
+/dist/version.txt

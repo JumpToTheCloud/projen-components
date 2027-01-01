@@ -4,6 +4,7 @@ import { AppPermission } from 'projen/lib/github/workflows-model';
 import { UpgradeDependenciesSchedule } from 'projen/lib/javascript';
 import { Toolchain } from './toolchain';
 import { CodeStyle } from '../packages/code-style/src';
+import { IndependentRelease } from '../packages/release/src';
 
 /**
  * Options for the {@link ComponentsMonorepo}.
@@ -25,7 +26,8 @@ export interface ComponentsMonorepoOptions {
  *
  * It owns the pnpm workspace, the shared tooling, the configuration in `projenrc/` and the
  * GitHub workflows. Its build type-checks the configuration and then builds every package of
- * `packages/` in order.
+ * `packages/` in order. Its {@link IndependentRelease} releases every package that joins it, each
+ * with its own version.
  */
 export class ComponentsMonorepo extends typescript.TypeScriptProject {
   /**
@@ -37,6 +39,11 @@ export class ComponentsMonorepo extends typescript.TypeScriptProject {
    * Source repository URL, shared by every package.
    */
   public readonly repository: string;
+
+  /**
+   * The release of the packages, each with its own version, tag and changelog.
+   */
+  public readonly independentRelease: IndependentRelease;
 
   /**
    * @param options the project options
@@ -123,5 +130,10 @@ export class ComponentsMonorepo extends typescript.TypeScriptProject {
     );
 
     new CodeStyle(this);
+    this.independentRelease = new IndependentRelease(this, {
+      credentials,
+      pnpmVersion: Toolchain.PNPM_VERSION,
+      nodeVersion: Toolchain.WORKFLOW_NODE_VERSION,
+    });
   }
 }
