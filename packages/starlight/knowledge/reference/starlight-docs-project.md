@@ -1,7 +1,7 @@
 ---
 type: "Reference"
 title: "StarlightDocsProject"
-description: "StarlightDocsProject is a private workspace package with an Astro Starlight site whose configuration projen generates and that grows with plugins, head tags and prepare tasks."
+description: "StarlightDocsProject is a private TypeScript workspace package with an Astro Starlight site whose configuration projen generates and that grows with plugins, head tags and prepare tasks."
 tags:
   - "projen"
   - "project"
@@ -20,14 +20,14 @@ sources:
     title: "starlight-links-validator"
 generated:
   by: "claude-code/claude-opus-5-5"
-  at: "2026-12-28T06:46:02Z"
+  at: "2027-01-01T14:30:45Z"
 verified:
   - by: "human:antonio-marquez"
     at: "2027-01-01T12:10:42Z"
 ---
 # StarlightDocsProject
 
-`StarlightDocsProject` is a private workspace package, in `docs/` by default, with a Starlight[^starlight] site. projen generates its `package.json`, `astro.config.mjs` and `src/content.config.ts`; the pages are Markdown written by hand in `src/content/docs/`.[^readme]
+`StarlightDocsProject` is a private TypeScript workspace package, in `docs/` by default, with a Starlight[^starlight] site. projen generates its `package.json`, `astro.config.mjs` and `src/content.config.ts`; the pages are Markdown written by hand in `src/content/docs/`.[^readme]
 
 ```ts
 const docs = new StarlightDocsProject({
@@ -52,6 +52,7 @@ const docs = new StarlightDocsProject({
 | Broken links | `starlight-links-validator`[^links-validator] fails the build when an internal link or anchor does not resolve; `linksValidator: false` turns it off |
 | Metadata | `cloudflareWebAnalyticsToken`, `googleSiteVerification` and `socialImage` add their tags to every page; without them the site loads nothing from third parties |
 | Tasks | `site:build` (also run by `compile`), `dev`, `preview`, and `site:prepare`, which runs before `site:build` and `dev` |
+| Tools | A TypeScript project: the tools of the site, such as the generator of a page, live in `tools/` with ESLint and tests, and `compile` builds them before the site; a site without tools only builds the site |
 
 Internal links are absolute paths from the root of the site, such as `/guides/start/`, with the base path in front when the site has one: the links validator rejects relative links.[^readme]
 
@@ -63,7 +64,7 @@ Internal links are absolute paths from the root of the site, such as `/guides/st
 | `addHeadTag(tag)` | Adds a tag to the `<head>` of every page |
 | `addPrepareTask(task)` | Runs a task before the site is built or served, such as one that generates pages |
 
-The options of the project also accept those of a projen `NodeProject`.[^readme]
+The options of the project also accept those of a projen `TypeScriptProject`.[^readme]
 
 [^readme]: [@jttc/projen-starlight on npm](https://www.npmjs.com/package/@jttc/projen-starlight)
 [^starlight]: [Starlight](https://starlight.astro.build)

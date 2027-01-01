@@ -2,6 +2,7 @@
 
 ## 2027-01-01
 
+* **Update**: [StarlightDocsProject](reference/starlight-docs-project.md) is now a TypeScript project, with the tools of the site in `tools/`.
 * **Verification**: human:antonio-marquez reviewed and confirmed [DocsPublishing](reference/docs-publishing.md).
 * **Verification**: human:antonio-marquez reviewed and confirmed [StarlightDocsProject](reference/starlight-docs-project.md).
 * **Verification**: human:antonio-marquez reviewed and confirmed [Starlight plugins](reference/starlight-plugins.md).

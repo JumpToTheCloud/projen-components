@@ -1,5 +1,5 @@
 import { posix } from 'node:path';
-import { javascript, Task } from 'projen';
+import { javascript, Task, typescript } from 'projen';
 import { AstroConfigFile } from './astro-config-file';
 import { ContentConfigFile } from './content-config-file';
 import { StarlightLinksValidator } from './starlight-links-validator';
@@ -46,7 +46,7 @@ export interface StarlightHeadTag {
  * Options for the {@link StarlightDocsProject}.
  */
 export interface StarlightDocsProjectOptions extends Omit<
-  javascript.NodeProjectOptions,
+  typescript.TypeScriptProjectOptions,
   'defaultReleaseBranch'
 > {
   /**
@@ -128,9 +128,11 @@ export interface StarlightDocsProjectOptions extends Omit<
  * a site, the sidebar, the edit links, the metadata and a build that fails on broken links, and
  * grows with any Starlight plugin through {@link StarlightDocsProject.addPlugin}, with head tags
  * through {@link StarlightDocsProject.addHeadTag}, and with tasks that prepare the content before
- * the build through {@link StarlightDocsProject.addPrepareTask}.
+ * the build through {@link StarlightDocsProject.addPrepareTask}. It is a TypeScript project, so the
+ * site can keep its own tools in `tools/`, such as the generator of a page, with ESLint and tests:
+ * `compile` builds them before the site, and a site without tools only builds the site.
  */
-export class StarlightDocsProject extends javascript.NodeProject {
+export class StarlightDocsProject extends typescript.TypeScriptProject {
   /**
    * Script of Cloudflare Web Analytics.
    */
@@ -156,6 +158,16 @@ export class StarlightDocsProject extends javascript.NodeProject {
    * Range of Starlight.
    */
   public static readonly STARLIGHT_VERSION = '^0.43';
+
+  /**
+   * Default directory of the TypeScript tools of the site, such as generators of pages.
+   */
+  public static readonly TOOLS_DIRECTORY = 'tools';
+
+  /**
+   * Task that compiles the TypeScript tools of the site, only when it has any.
+   */
+  public readonly toolsCompileTask: Task;
 
   /**
    * Task that prepares the content before the site is built.
@@ -202,9 +214,22 @@ export class StarlightDocsProject extends javascript.NodeProject {
     super({
       outdir: 'docs',
       packageManager: javascript.NodePackageManager.PNPM,
+      srcdir: StarlightDocsProject.TOOLS_DIRECTORY,
+      libdir: 'lib',
+      sampleCode: false,
       release: false,
       package: false,
       jest: false,
+      tsconfig: {
+        compilerOptions: {
+          module: 'NodeNext',
+          moduleResolution: javascript.TypeScriptModuleResolution.NODE_NEXT,
+          target: 'ES2023',
+          lib: ['es2023'],
+          esModuleInterop: true,
+          types: ['node'],
+        },
+      },
       ...options,
       defaultReleaseBranch: options.defaultReleaseBranch ?? 'main',
       devDeps: [
@@ -232,6 +257,13 @@ export class StarlightDocsProject extends javascript.NodeProject {
     });
     this.siteBuildTask.spawn(this.prepareTask);
     this.siteBuildTask.exec('astro build');
+    this.toolsCompileTask = this.addTask('tools:compile', {
+      description: `Compile the TypeScript tools of ${this.srcdir}/, if the site has any`,
+      condition: `find ${this.srcdir} -name '*.ts' 2>/dev/null | grep -q .`,
+      exec: 'tsc --build',
+    });
+    this.compileTask.reset();
+    this.compileTask.spawn(this.toolsCompileTask);
     this.compileTask.spawn(this.siteBuildTask);
     this.devTask = this.addTask('dev', {
       description:
